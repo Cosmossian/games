@@ -30,6 +30,7 @@
   function rawSet(k, v) { oSet.call(LS, k, v); }
   function rawRemove(k) { oRemove.call(LS, k); }
   function rawGet(k) { return LS.getItem(k); }
+  var readyRes, ready = new Promise(function (r) { readyRes = r; });
   var sb = null, user = null, status = "off", lastSync = 0, timer = 0, busy = false, applying = false, bootAt = Date.now();
 
   /* ---------- local save ---------- */
@@ -76,6 +77,7 @@
       var cfg = window.RECIPE_BOX_CONFIG || {};
       if (!cfg.supabaseUrl || /YOUR_/.test(cfg.supabaseUrl + cfg.supabaseAnonKey)) cfg = FALLBACK;
       sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      readyRes();
       sb.auth.getSession().then(function (r) { setUser(r.data.session); }).catch(function () { setUser(null); });
       // Supabase runs this inside its auth lock: defer any further calls.
       sb.auth.onAuthStateChange(function (ev, session) {
@@ -226,7 +228,24 @@
     document.body.appendChild(b);
   }
 
-  window.TOD_CLOUD = { push: push, pull: pull };
+  /* ---------- shared leaderboards (table arcade_scores, public read) ---------- */
+  // Keeps each player's best score per board. Names are what players type, never emails.
+  function submitScore(board, name, score, data) {
+    if (!sb || !user) return Promise.resolve({ error: "signin" });
+    name = String(name || "").trim().slice(0, 24) || "Player";
+    return sb.from("arcade_scores").select("score").eq("user_id", user.id).eq("board", board).maybeSingle().then(function (r) {
+      if (r.error) return { error: r.error.message };
+      if (r.data && r.data.score >= score) return { kept: 1 };
+      return sb.from("arcade_scores").upsert({ user_id: user.id, board: board, name: name, score: score, data: data || {}, updated_at: new Date().toISOString() }, { onConflict: "user_id,board" })
+        .then(function (u) { return u.error ? { error: u.error.message } : { ok: 1 }; });
+    });
+  }
+  function topScores(board, n) {
+    return ready.then(function () {
+      return sb.from("arcade_scores").select("name,score,data,updated_at").eq("board", board).order("score", { ascending: false }).order("updated_at", { ascending: true }).limit(n || 10);
+    });
+  }
+  window.TOD_CLOUD = { push: push, pull: pull, submitScore: submitScore, topScores: topScores, signedIn: function () { return !!user; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { paint(); start(); });
   else { paint(); start(); }
 })();
