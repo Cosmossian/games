@@ -356,8 +356,8 @@ const ABIL={
  micro:[['popcorn','🍿','Popcorn Mode','Every DING also pops bugs next to the target',{pop:1}]],
  whisk:[['beat','🥚','Egg Beater','Every whack stuns bugs briefly',{stun:1}]]};
 const ABGEN=[['pow','💥','Power Up','+50% damage',{dmgMul:.5}],['spd','⚡','Overclock','+35% attack speed',{selfRate:.35}],['rng','📏','Extend','+30% range',{rangeMul:.3}]];
-const ABSTACK={crit:1,dmgMul:1,selfRate:1,rangeMul:1,cone:1,splash:1,push:1,multi:1,chain:1,brew:1,latte:1,refill:1,inc:1,bond:1,crumb:1,expose:1};
-const ABX=[['crit','🎯','Critical Hits','20% chance to deal 4x damage',{crit:1}],['kaboom','💥','Kaboom Kills','Bugs it squashes explode, hurting bugs nearby',{boomKill:1}],['overdrive','🚀','Overdrive','+100% damage',{dmgMul:1}],['hyper','⚡','Hyperspeed','+75% attack speed',{selfRate:.75}]];
+const ABSTACK={crit4:1,dmgMul:1,selfRate:1,rangeMul:1,cone:1,splash:1,push:1,multi:1,chain:1,brew:1,latte:1,refill:1,inc:1,bond:1,crumb:1,expose:1};
+const ABX=[['crit','🎯','Critical Hits','20% chance to deal 4x damage',{crit4:1}],['kaboom','💥','Kaboom Kills','Bugs it squashes explode, hurting bugs nearby',{boomKill:1}],['overdrive','🚀','Overdrive','+100% damage',{dmgMul:1}],['hyper','⚡','Hyperspeed','+75% attack speed',{selfRate:.75}]];
 function megaM(t){return t.lvl>=12?1+Math.floor((t.lvl-9)/3)*.5:1}
 function megaA(t,a){const m=megaM(t);if(m===1)return a;const f={};for(const [k,v] of Object.entries(a[4]))f[k]=ABSTACK[k]?+(v*m).toFixed(3):v;const st=Object.keys(a[4]).some(k=>ABSTACK[k]);if(!st)return a;return [a[0],a[1],'MEGA '+a[2],a[3]+' (x'+m+' power!)',f,1]}
 function abilPool(t){const out=[];if(t.lvl>=12&&t.mods.some(m=>TW[m.k].dmg))for(const a of ABX)out.push(a);for(const m of t.mods){const L=(ABIL[m.k]||[]).slice();if(TW[m.k].dmg&&L.length<4)L.push(...ABGEN);for(const a of L)if(!out.some(o=>o[0]===a[0]))out.push(a)}
@@ -639,9 +639,9 @@ function rollWx(w){if(G.spice&&spice('wild')&&w>=2)return pick(Object.keys(WX).f
 const wx=()=>G.waveOn?G.wx:'sun';
 function wxSpd(b){const w=wx();return w==='rain'?.85:w==='heat'?1.25:w==='wind'&&BUG[b.k].fly?1.4:1}
 function powerScore(){let p=0;for(const t of G.towers.concat(G.box||[]))p+=(t.lvl-1)+3*(t.rank||0)+(t.abil||[]).length*1.5;return p}
-function insanity(){return Math.max(0,Math.floor((powerScore()-G.wave*.6)/8))}
-function insCheck(){const I=insanity();if(I>(G.insMax||0)){G.insMax=I;G.banner={text:'🤪 INSANITY '+I+'!',sub:'Your towers are getting crazy, so the bugs are too: +'+Math.round(I*12)+'% HP, faster, more elites, more coins',t:2.2,max:2.2};G.punch=1.2;G.flash=.3}}
-function hpMul(w){return Math.pow(1.105,w-1)*(1+.015*w)}
+function insanity(){return Math.max(0,Math.floor((powerScore()-G.wave*.6)/6))}
+function insCheck(){const I=insanity();if(I>(G.insMax||0)){G.insMax=I;G.banner={text:'🤪 INSANITY '+I+'!',sub:'Your towers are getting crazy, so the bugs are too: +'+Math.round(I*15)+'% HP, faster, more elites, more coins',t:2.2,max:2.2};G.punch=1.2;G.flash=.3}}
+function hpMul(w){return Math.pow(1.105,w-1)*(1+.015*w)*(w>50?Math.pow(1.03,w-50):1)}
 function buildWave(w){
  const q=[];
  if(w%10===0){q.push({k:'queen',t:1.5});for(let i=0;i<6+w;i++)q.push({k:'ant',t:.35})}
@@ -660,8 +660,13 @@ function startWave(){insCheck();
  G.warnT=1.6;G.punch=1;for(let i=0;i<paths.length;i++)holePop(i,1);if(G.eight)G.banner.sub=(G.banner.sub?G.banner.sub+'  ':'')+'🎱 '+{gold:'Double coins!',dmg:'+50% damage!',rate:'+40% attack speed!',slow:'Slow bugs!'}[G.eight];
  updBtns();
 }
+const BGEAR={helmet:['🪖','Helmet','+60% health'],shield:['🛡️','Pot Lid Shield','Blocks the first 4 hits'],sneak:['👟','Sneakers','+35% speed'],coat:['🧥','Raincoat','Can\'t be soaked or slowed'],mitt:['🧤','Oven Mitt','Half heat damage, can\'t burn'],vit:['💊','Vitamins','Heals 4% health every second'],shades:['🕶️','Shades','Can\'t be stunned'],eggs:['🥚','Egg Sac','Splits into 2 bugs when squashed'],ghost:['👻','Bedsheet','Invisible unless it\'s right next to a tower'],can:['🥫','Tin Can Armor','Half damage from sharp and blunt hits']};
+function gearBug(b){const B=BUG[b.k];if(G._noBG||b.rare)return;const w=G.wave,I=G.insMax||0;let p=B.boss?(w>=20?1:0):clamp((w-8)*.012+.03*I,0,.85);if(Math.random()>=p)return;
+ let n=1+(w>40&&Math.random()<.5?1:0)+(w>70&&Math.random()<.5?1:0)+(I>=5&&Math.random()<.4?1:0);const ks=Object.keys(BGEAR).filter(k=>!(B.boss&&(k==='ghost'||k==='eggs'))).sort(()=>Math.random()-.5).slice(0,n);b.bg={};for(const k of ks)b.bg[k]=1;
+ if(b.bg.helmet){b.hp*=1.6;b.maxHp*=1.6}if(b.bg.sneak)b.spd*=1.35;if(b.bg.shield)b.sh=4;
+ if(!G.bgSeen){G.bgSeen=1;G.banner={text:'🪖 THE BUGS ARE GEARING UP!',sub:'Geared bugs show icons over their heads. They drop more loot, so squash them!',t:2.6,max:2.6};toast('Bug gear: '+Object.values(BGEAR).map(g=>g[0]+' '+g[1]).join(', '),'#8a3a9a')}}
 function spawn(k,d=0,el,p){if(p===undefined)p=ri(0,paths.length-1);
- const b=BUG[k],m=hpMul(G.wave)*stageMul()*(wx()==='storm'?1.25:1)*(spice('tough')?1.35:1)*(G.evHp||1)*(1+.2*(G.heat||0))*(1+.12*(G.insMax||0));G.bugs.push({k,d,hp:b.hp*m*(el?3:1),maxHp:b.hp*m*(el?3:1),spd:b.spd,r:b.r,soak:0,burn:0,burnT:0,stun:0,heat:0,t:Math.random()*5,resist:G.resist.slice(),x:0,y:0,a:0,el,spawnT:0,p,emg:d?0:.45});if(spice('zoom'))G.bugs[G.bugs.length-1].spd*=1.18;if(G.insMax)G.bugs[G.bugs.length-1].spd*=Math.min(1.5,1+.025*G.insMax);if(has('hotsauce'))G.bugs[G.bugs.length-1].spd*=1.2;if(!d)holePop(p,el||BUG[k].boss);if(has('freezer')&&!BUG[k].slimy)G.bugs[G.bugs.length-1].soak=2.5;
+ const b=BUG[k],m=hpMul(G.wave)*stageMul()*(wx()==='storm'?1.25:1)*(spice('tough')?1.35:1)*(G.evHp||1)*(1+.2*(G.heat||0))*(1+.15*(G.insMax||0));G.bugs.push({k,d,hp:b.hp*m*(el?3:1),maxHp:b.hp*m*(el?3:1),spd:b.spd,r:b.r,soak:0,burn:0,burnT:0,stun:0,heat:0,t:Math.random()*5,resist:G.resist.slice(),x:0,y:0,a:0,el,spawnT:0,p,emg:d?0:.45});if(spice('zoom'))G.bugs[G.bugs.length-1].spd*=1.18;if(G.insMax)G.bugs[G.bugs.length-1].spd*=Math.min(1.5,1+.025*G.insMax);if(has('hotsauce'))G.bugs[G.bugs.length-1].spd*=1.2;if(!d)holePop(p,el||BUG[k].boss);if(has('freezer')&&!BUG[k].slimy)G.bugs[G.bugs.length-1].soak=2.5;gearBug(G.bugs[G.bugs.length-1]);
 }
 function spawnRare(rk){const R2=RARE[rk];spawn(R2.base,0,false);const b=G.bugs[G.bugs.length-1];b.rare=rk;b.hp=b.maxHp=b.maxHp*R2.hp;b.spd=R2.spd;
  G.banner={text:'RARE BUG! '+R2.e,sub:R2.n+' drops '+R2.d.toLowerCase()+'. Squash it before it escapes!',t:2.2,max:2.2};toast(R2.e+' A '+R2.n+' appeared!',R2.col==='#ffd23a'?'#b07a1a':'#a060ff')}
@@ -752,7 +757,7 @@ function sellVal(t){return has('mirror')?0:Math.round(t.spent*.7)}
 
 /* ---------- combat ---------- */
 function hurt(b,d,type,t,o={}){
- if(b.dead)return;if(t&&t.flags.crit&&Math.random()<Math.min(.8,.2*t.flags.crit)){d*=4;if(G.words.length<30&&Math.random()<.3)G.words.push({x:b.x,y:b.y-.5,t:.6,max:.6,txt:'CRIT!',col:'#ff4a5a',sz:20,rot:rnd(-.2,.2)})}
+ if(b.dead)return;if(t&&t.flags.crit4&&Math.random()<Math.min(.8,.2*t.flags.crit4)){d*=4;if(G.words.length<30&&Math.random()<.3)G.words.push({x:b.x,y:b.y-.5,t:.6,max:.6,txt:'CRIT!',col:'#ff4a5a',sz:20,rot:rnd(-.2,.2)})}
  const gr=t&&allG(t).length&&!o.noAtt;
  if(gr&&gN(t,'gum')&&!o.beam&&Math.random()<.2*gN(t,'gum')){if(G.words.length<30&&Math.random()<.5)G.words.push({x:b.x,y:b.y-.3,t:.5,max:.5,txt:'STUCK!',col:'#ff9ec0',sz:16,rot:rnd(-.2,.2)});return}
  const cc=(has('penny')?.1:0)+((t&&t.flags.crit)||0)+(gr?.15*gN(t,'clover'):0);
@@ -763,6 +768,7 @@ function hurt(b,d,type,t,o={}){
  if(b.resist.includes(type)&&!fork)d*=.4;
  if(b.soak>0&&has('magnet'))d*=1.25;
  if(b.lit>0)d*=1.25+.1*(b.litP||0)+(b.litX||0);
+ if(b.bg){if(b.sh>0&&d>0){b.sh--;b.flash=.06;if(G.words.length<30&&Math.random()<.5)G.words.push({x:b.x,y:b.y-.4,t:.5,max:.5,txt:b.sh?'BLOCK!':'SHIELD BROKE!',col:'#9aa8b8',sz:16,rot:rnd(-.2,.2)});return}if(b.bg.mitt&&type==='heat')d*=.5;if(b.bg.can&&(type==='sharp'||type==='blunt'))d*=.5}
  b.hp-=d;b.flash=.06;if(type!=='shock')G.dealt[type]=(G.dealt[type]||0)+d;G.total+=d;if(d>G.best)G.best=d;if(t){t.dealt+=d}
  if(!o.quiet&&G.nums.length<90)G.nums.push({x:b.x+rnd(-.15,.15),y:b.y-.3,t:.7,txt:fmt(d),col:o.crit?'#e0483e':type==='heat'?'#e0483e':type==='wet'?'#2f7dd1':'#2b2118',sz:o.crit?20:14});
  if(gr&&(!o.beam||Math.random()<.05))gearProcs(b,d,type,t);
@@ -804,6 +810,8 @@ function drawLoot(c){if(!G.loot)return;c.save();c.textAlign='center';c.textBasel
   if(L.k!=='coin'&&Math.random()<.04&&G.fx.length<600)G.fx.push({x:L.x+rnd(-.3,.3),y:L.y-.3,vx:0,vy:-1,t:.5,max:.5,glow:1,col:E[2],sz:4})}
  c.restore()}
 function kill(b,t){
+ if(b.bg&&b.bg.eggs&&!b.small){G._noBG=1;for(let i=0;i<2;i++){spawn(b.k,Math.max(0,b.d-.2-i*.25),false,b.p);const n=G.bugs[G.bugs.length-1];n.hp=n.maxHp=b.maxHp*.35;n.small=1;n.r*=.8}G._noBG=0;if(G.words.length<30)G.words.push({x:b.x,y:b.y-.4,t:.7,max:.7,txt:'SPLIT!',col:'#ffe066',sz:20,rot:0})}
+ if(b.bg&&Math.random()<.12*Object.keys(b.bg).length)spawnLoot(b.x,b.y);
  if(t&&t.flags.boomKill&&(G._boomD||0)<3){G._boomD=(G._boomD||0)+1;splash(b.x,b.y,1.1,b.maxHp*.3*t.flags.boomKill,'heat',null,{noAtt:1});burstAt(b.x,b.y,10,['#ff9a2a','#ffd23a']);G._boomD--}
  {const B0=BUG[b.k],n=B0.boss?5:b.rare?2:(b.el&&Math.random()<.5)||Math.random()<.07?1:0;for(let i=0;i<n;i++)spawnLoot(b.x,b.y,B0.boss&&i===0?'gem':null)}
  G.kills++;const B=BUG[b.k];let g=B.gold+(has('jam')?1:0)+(has('goldtooth')?3:0)+(t&&t.flags.cash?1:0)+(t?2*gN(t,'cap')+3*gN(t,'crown')+gN(t,'fmag'):0);if(b.el)g*=3;if(has('clown'))g*=2;if(G.eight==='gold')g*=2;if(wx()==='fog')g=Math.round(g*1.5);if(wx()==='pollen')g+=1;if(G.insMax)g=Math.round(g*(1+.06*G.insMax));G.coins+=g;
@@ -837,7 +845,7 @@ function collect(dr){G.drops=G.drops.filter(x=>x!==dr);const A=ATT[dr.k];
 function grabAt(x,y,r){for(const dr of G.drops)if(Math.hypot(dr.x-x,dr.y-y)<r){collect(dr);return true}return false}
 function splash(x,y,r,d,type,t,extra){G.fx.push({x,y,t:.3,max:.3,ring:r,col:TYPES[type]||'#fff'});for(const b of G.bugs)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<r+b.r&&!(BUG[b.k].fly&&extra&&extra.ground)){hurt(b,d,type,t,extra&&extra.noAtt?{noAtt:1,quiet:1}:{});if(extra&&!extra.noAtt)applyFx(b,t,extra)}}
 function applyFx(b,t,e){if(e.soak&&!BUG[b.k].slimy)b.soak=2;if(e.burn||(t&&t.flags.burn)||(e.heat&&has('sauce'))){b.burn=Math.max(b.burn,e.dmg*.4);b.burnT=3}if(e.stun||(t&&t.flags.stun&&e.canStun))b.stun=Math.max(b.stun,.35)}
-function inRange(t,m,R){const out=[];for(const b of G.bugs){if(b.dead||b.spawnT>0)continue;if(Math.hypot(b.x-t.x,b.y-t.y)<=R+b.r*.5)out.push(b)}return out.sort((a,b)=>b.d-a.d)}
+function inRange(t,m,R){const out=[];for(const b of G.bugs){if(b.dead||b.spawnT>0)continue;if(b.bg&&b.bg.ghost&&Math.hypot(b.x-t.x,b.y-t.y)>1.6)continue;if(Math.hypot(b.x-t.x,b.y-t.y)<=R+b.r*.5)out.push(b)}return out.sort((a,b)=>b.d-a.d)}
 function fire(t,m,dt){
  const k=m.k,R=tRange(t,m),D=tDmg(t,m),T=TW[k].type,rk=t.rank||0,RC=rk?rankCol(rk):null,AO=1+.25*rk;
  if(k==='coffee'||k==='piggy')return;
@@ -873,7 +881,7 @@ function update(dt){if(G.slowmo>0){G.slowmo-=dt;dt*=.3}G.punch=Math.max(0,(G.pun
  if(G.waveOn){G.spawnT-=dt;while(G.queue.length&&G.spawnT<=0){const q=G.queue.shift();if(q.rare){spawnRare(q.rare);G.spawnT+=q.t;continue}spawn(q.k,0,(G.wave>=8&&Math.random()<.03*(G.wave/8)+.015*(G.insMax||0))||(wx()==='moon'&&!BUG[q.k].boss&&Math.random()<.22));G.spawnT+=q.t}}
  for(const b of G.bugs){if(b.dead)continue;b.t+=dt;if(b.emg>0)b.emg-=dt;b.flash-=dt;
   if(b.burnT>0){b.burnT-=dt;b.tick=(b.tick||0)-dt;if(b.tick<=0){b.tick=.25;hurt(b,b.burn*.25,'heat',null,{quiet:1})}if(b.dead)continue}
-  b.soak-=dt;b.stun-=dt;b.lit=(b.lit||0)-dt;b.litD=(b.litD||0)-dt;b.icy=(b.icy||0)-dt;let sp=(b.lit>0?(b.litD>0?.6:.75):1)*b.spd*(b.soak>0?(b.icy>0?.35:.6):1)*(b.stun>0?0:1)*(has('clown')?1.25:1)*(G.eight==='slow'?.75:1)*(G.lootSlow>0?.5:1)*wxSpd(b);b.d+=sp*dt;const q=posAt(b.d,b.p);b.x=q.x;b.y=q.y;b.a=q.a;
+  b.soak-=dt;b.stun-=dt;if(b.bg){if(b.bg.coat){b.soak=0;b.icy=0}if(b.bg.mitt)b.burnT=0;if(b.bg.shades)b.stun=0;if(b.bg.vit)b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.04*dt)}b.lit=(b.lit||0)-dt;b.litD=(b.litD||0)-dt;b.icy=(b.icy||0)-dt;let sp=(b.lit>0?(b.litD>0?.6:.75):1)*b.spd*(b.soak>0?(b.icy>0?.35:.6):1)*(b.stun>0?0:1)*(has('clown')?1.25:1)*(G.eight==='slow'?.75:1)*(G.lootSlow>0?.5:1)*wxSpd(b);b.d+=sp*dt;const q=posAt(b.d,b.p);b.x=q.x;b.y=q.y;b.a=q.a;
   if(b.k==='queen'&&(b.spawnAnt=(b.spawnAnt||3)-dt)<=0){b.spawnAnt=3;for(let i=0;i<2;i++)spawn('ant',b.d+.2+i*.2,false,b.p)}
   if(b.d>=paths[b.p].len&&has('trampoline')&&!b.bounced){b.bounced=1;b.d=Math.max(0,b.d-5);G.words.push({x:b.x,y:b.y-.4,t:.8,max:.8,txt:'BOING!',col:'#7ad0ff',sz:26,rot:rnd(-.2,.2)})}
   if(b.d>=paths[b.p].len&&b.rare){b.dead=1;toast(RARE[b.rare].e+' The '+RARE[b.rare].n+' got away!','#e0483e');continue}
@@ -987,8 +995,12 @@ function holePop(p,big){const PA=paths[p];if(!PA)return;const [hx,hy]=holeXY(PA)
  for(let i=0;i<(big?26:9);i++){const a=rnd(-Math.PI*.95,-Math.PI*.05),v=rnd(1.5,big?6:3.6);G.fx.push({x:x+rnd(-.2,.2),y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:9,t:.65,max:.65,col:pick(['#9a6a34','#6b4a20','#c08a4a','#5a3a18','#7a8a3a']),sz:rnd(4,8)})}
  if(big){G.fx.push({x,y,t:.5,max:.5,col:'#ffcf3a',ring:1.4});G.shake=Math.max(G.shake||0,.4)}}
 function drawBug(c,b){
+ if(b.bg&&!(b.emg>0)){drawBug0g(c,b);return}
  if(b.emg>0){const e=1-b.emg/.45,s=e<.7?e/.7*1.18:1.18-(e-.7)/.3*.18,X=b.x*TS,Y=b.y*TS;c.save();c.translate(X,Y+(1-e)*10);c.scale(s,s*(.7+.3*e));c.translate(-X,-Y);drawBug1(c,b);c.restore();return}
  drawBug1(c,b)}
+function drawBug0g(c,b){const X=b.x*TS,Y=b.y*TS-(BUG[b.k].fly?8:0);c.save();if(b.bg.ghost){c.globalAlpha=.4+.15*Math.sin(G.time*6)}if(b.small){c.translate(X,Y);c.scale(.75,.75);c.translate(-X,-Y)}
+ c.strokeStyle='rgba(160,96,255,.75)';c.lineWidth=2.5;c.setLineDash([4,3]);c.lineDashOffset=G.time*20;c.beginPath();c.arc(X,Y,b.r*TS+7,0,TAU);c.stroke();c.setLineDash([]);drawBug1(c,b);c.restore();
+ const ks=Object.keys(b.bg);c.save();c.font='13px sans-serif';c.textAlign='center';c.textBaseline='middle';ks.forEach((k,i)=>{const x=X+(i-(ks.length-1)/2)*15,y=Y-b.r*TS-20;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(x,y,8,0,TAU);c.fill();c.fillText(BGEAR[k][0],x,y+1)});if(b.sh>0){c.font='bold 10px sans-serif';c.fillStyle='#2b2118';c.fillText('×'+b.sh,X+ks.length*8+6,Y-b.r*TS-20)}c.restore()}
 function drawBug1(c,b){
  if(b.rare){const R2=RARE[b.rare],X=b.x*TS,Y=b.y*TS-(BUG[b.k].fly?8:0);c.save();c.translate(X,Y);c.rotate(G.time*2);c.globalCompositeOperation='lighter';c.fillStyle=b.rare==='rainbow'?`hsla(${(G.time*240)%360},90%,60%,.45)`:R2.col+'77';for(let i=0;i<10;i++){c.rotate(TAU/10);c.beginPath();c.moveTo(0,0);c.lineTo(34,-5);c.lineTo(34,5);c.fill()}c.restore();
   if(Math.random()<.25&&G.fx.length<600)G.fx.push({x:b.x+rnd(-.3,.3),y:b.y+rnd(-.3,.3),t:.6,max:.6,col:pick(['#fff',R2.col]),sz:rnd(4,7),star:1,rot:0,vx:0,vy:-.5})}
@@ -1246,7 +1258,7 @@ function renderHud(){const el=document.getElementById('hud');if(!el||!G.combo)re
  <div class="hp wave"><i>🌊</i><b>Wave ${G.wave}</b></div>
  <div class="hp stg"><i>${S.e}</i><b>${esc(S.n)}</b><small>· ${paths.length} hole${paths.length>1?'s':''}</small></div>
  <div class="hp wx"><i>${WX[k].e}</i><b>${G.waveOn?'':'Next: '}${esc(WX[k].n)}</b></div>
- ${G.resist.length?`<div class="hp res"><i>🛡️</i><b>Resist: ${esc(G.resist.join(', '))}</b></div>`:''}${G.heat?`<div class="hp heatp"><i>🔥</i><b>Heat ${G.heat}</b></div>`:''}${G.insMax?`<div class="hp heatp" title="Insanity: bugs scale with how strong your towers are. +${G.insMax*12}% bug HP."><i>🤪</i><b>Insanity ${G.insMax}</b></div>`:''}${G.fever>0?'<div class="hp fev"><i>🔥</i><b>FEVER!</b></div>':''}`}
+ ${G.resist.length?`<div class="hp res"><i>🛡️</i><b>Resist: ${esc(G.resist.join(', '))}</b></div>`:''}${G.heat?`<div class="hp heatp"><i>🔥</i><b>Heat ${G.heat}</b></div>`:''}${G.insMax?`<div class="hp heatp" title="Insanity: bugs scale with how strong your towers are. +${G.insMax*15}% bug HP."><i>🤪</i><b>Insanity ${G.insMax}</b></div>`:''}${G.fever>0?'<div class="hp fev"><i>🔥</i><b>FEVER!</b></div>':''}`}
 setInterval(renderHud,80);
 function renderShop(){
  shopEl.innerHTML='';
