@@ -266,6 +266,11 @@ body.big header{display:none}@media (min-width:1101px){body.big .game{grid-templ
 .mlist{margin:8px 0;padding:8px;border:3px dashed #a060ff;border-radius:12px;background:#f6efff;display:flex;flex-direction:column;gap:6px;animation:pop .25s}.mlh{font:700 13px Fredoka,sans-serif;color:#5a2a9a!important}
 .mpick{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 8px;border:3px solid;border-radius:12px;background:#fff;color:#2b2118!important;cursor:pointer}.mpick:hover{background:#fff6d8;transform:translateX(3px)}.mpick canvas{width:36px;height:36px}.mpick span{display:flex;flex-direction:column}.mpick b{font:700 13px Fredoka,sans-serif;color:#2b2118!important}.mpick small{font:600 11px Inter,sans-serif;color:#6b5a4a!important}
 #sel button.warn{background:#ff4a5a!important;color:#fff!important;animation:pwg .6s infinite}
+.labc{max-width:760px}.ltabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.ltab{font:700 13px Fredoka,sans-serif;padding:5px 12px;border:3px solid #2b2118;border-radius:99px;background:#fff;color:#2b2118!important;cursor:pointer}.ltab.on{background:linear-gradient(#9affc0,#18b8a0);color:#fff!important}
+.lres{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px auto;padding:8px 14px;border:3px dashed #18b8a0;border-radius:14px;background:#effff8;color:#2b2118!important;font:600 13px Inter,sans-serif;max-width:480px;text-align:center}.lres.no{border-color:#bbb;background:#f6f6f6}.lres em{font-style:normal;font-size:34px}.lres b{font:700 16px Fredoka,sans-serif;color:#2b2118!important}.lres i{font:700 14px Fredoka,sans-serif;color:#e0483e!important;font-style:normal}.lres.big{animation:pwg 1s ease-in-out 2}
+.rbook{max-height:340px;overflow:auto;text-align:left;font:600 12px Inter,sans-serif}.rbook h4{margin:8px 0 4px;font:700 14px Fredoka,sans-serif;color:#2b2118!important}.rrow{padding:3px 6px;border-radius:8px;color:#888!important}.rrow.kn{background:#effff8;color:#2b2118!important}.rrow small{color:#666!important}
+.tlab{display:flex;flex-direction:column;gap:6px;max-height:330px;overflow:auto}.trow{display:flex;align-items:center;gap:10px;padding:4px 8px;border:2px solid #2b2118;border-radius:12px;background:#fff;color:#2b2118!important;font:600 12px Inter,sans-serif;text-align:left}.trow span:nth-child(2){flex:1}.trow b{font:700 13px Fredoka,sans-serif;color:#2b2118!important}.tic canvas{width:36px;height:36px}
+.labb{background:linear-gradient(#b8ffd8,#3ad0a0)!important}
 </style><script src="/nav.js" defer></script>
 </head><body>
 <header><h1>Crumb <span>Patrol</span></h1><p>Googly-eyed household gadgets defend the backyard picnic. A tower defense roguelike prototype.</p></header>
@@ -280,7 +285,7 @@ body.big header{display:none}@media (min-width:1101px){body.big .game{grid-templ
  </aside>
  <div class="center">
   <div class="stage"><div class="hudbar" id="hud"></div><div class="frame"><canvas id="c" width="960" height="576"></canvas><div id="ov" hidden></div></div></div>
-  <div class="pwr" id="pwr" hidden></div><div class="ctl"><button class="go" id="wave">Start wave 1</button><button id="speed" title="Click to change speed">⏩ 1x</button><button id="auto">Auto-start: off</button><button id="shopb">🛒 Shop</button><button id="casb">🎰 Casino</button><button id="helpb">❓ Help</button><button id="rstb">🔁 Restart</button><button id="bigb" title="Make the map bigger">⛶ Bigger map</button></div>
+  <div class="pwr" id="pwr" hidden></div><div class="ctl"><button class="go" id="wave">Start wave 1</button><button id="speed" title="Click to change speed">⏩ 1x</button><button id="auto">Auto-start: off</button><button id="shopb">🛒 Shop</button><button id="casb">🎰 Casino</button><button id="labb" class="labb">🧪 Lab</button><button id="fingb" data-tip="Your finger! Click bugs to bonk them and click the picnic basket for coins. Upgrade for stronger taps.">👆 Finger</button><button id="helpb">❓ Help</button><button id="rstb">🔁 Restart</button><button id="bigb" title="Make the map bigger">⛶ Bigger map</button></div>
  </div>
  <aside class="side" id="rightp">
   <div class="sideh"><span>🏗️ Towers</span></div>
@@ -327,7 +332,8 @@ const EVO={googly:['clover','fork','Eagle Eye','All-Seeing Eye'],tape:['fork','h
  ice:['duck','ball','Frost Cube','Glacier Chunk'],pepper:['hat','ball','Ghost Pepper','Dragon Pepper'],yoyo:['ice','duck','Frosty Yo-Yo','Yo-Yo Master'],duck:['ice','hat','Disco Duck','Mega Quack'],hat:['pepper','clover','Party Popper','Rave Crown'],
  fork:['tape','clover','Sharp Spork','Golden Trident'],clover:['cap','tape','Lucky Charm','Rainbow Clover'],ball:['yoyo','hat','Super Ball','Bouncy Castle'],sandwich:['tape','battery','Club Sandwich','Triple Decker']};
 function evo(g){return EVO[g.k]||['tape','battery','Super '+ATT[g.k].n,'Ultra '+ATT[g.k].n]}
-function gA(g){const A=ATT[g.k],lv=g.lv||0;if(lv<2)return A;const E=evo(g),ex=lv>=3?[E[0],E[1]]:[E[0]];return {...A,n:lv>=3?E[3]:E[2],d:A.d+' ✨ EVOLVED: '+ex.map(x=>ATT[x].e+' '+ATT[x].d).join(' ')}}
+function gA(g){const A0=gA0(g);return g.mut?{...A0,n:'🧬 '+A0.n,d:A0.d+' 🧬 MUTANT: its effects are 60% stronger.'}:A0}
+function gA0(g){const A=ATT[g.k],lv=g.lv||0;if(lv<2)return A;const E=evo(g),ex=lv>=3?[E[0],E[1]]:[E[0]];return {...A,n:lv>=3?E[3]:E[2],d:A.d+' ✨ EVOLVED: '+ex.map(x=>ATT[x].e+' '+ATT[x].d).join(' ')}}
 function gEx(list){let out=null;for(const g of list){if((g.lv||0)>=2){const E=evo(g);(out=out||list.slice()).push({k:E[0],n:0,ev:1});if(g.lv>=3)out.push({k:E[1],n:0,ev:1})}}return out||list}
 function allG(t){const b=t._brew;const base=(t.innate&&t.innate.length)||(b&&b.length)?(t.gear||[]).concat(t.innate||[],b||[]):(t.gear||[]);return gEx(base)}
 function brewScan(){for(const t of G.towers)t._brew=null;for(const o of G.towers){const m=o.mods.find(m=>m.k==='coffee');if(!m)continue;const own=(o.gear||[]).concat(o.innate||[]);if(!own.length)continue;const R=tRange(o,m)+.01;for(const t of G.towers){if(t===o||Math.hypot(o.x-t.x,o.y-t.y)>R)continue;(t._brew=t._brew||[]).push(...own.map(g=>({k:g.k,n:g.n,lv:g.lv,brew:1})))}}}
@@ -459,7 +465,7 @@ function rareLoot(b){const R2=RARE[b.rare],x=b.x,y=b.y;G.rareKills=(G.rareKills|
  else if(b.rare==='gift'){for(let i=0;i<3;i++)dropGear(x+rnd(-.5,.5),y+rnd(-.5,.5),null,1)}
  else if(b.rare==='crystal'){dropGear(x,y,pick(['crown','rocket','sprinkles','clock']))}
 }
-function rollGear(noCurse){const r=Math.random();const tier=r<.68?'common':r<.92||noCurse?'rare':'cursed';return pick(Object.keys(ATT).filter(k=>ATT[k].r===tier&&(!ATT[k].pack||metaLv(ATT[k].pack))))}
+function rollGear(noCurse){const r=Math.random();const tier=r<.68?'common':r<.92||noCurse?'rare':'cursed';return pick(Object.keys(ATT).filter(k=>ATT[k].r===tier&&!ATT[k].nodrop&&(!ATT[k].pack||metaLv(ATT[k].pack))))}
 function slots(){return has('spatula')?3:2}
 function gN(t,k){let n=0;for(const g of allG(t))if(g.k===k)n+=1+.5*(g.lv||0);return n}
 const GLV=['','★','★★','★★★'],GLC=['','#2f9df1','#a060ff','#ffb000'];
@@ -497,6 +503,96 @@ Object.assign(ATT,{
  kazoo:{e:'🎺',n:'Kazoo',d:'Every 8th hit goes BZZRT and shoves nearby bugs back.',r:'rare',pack:'toys'},
  fmag:{e:'🧲',n:'Fridge Magnet',d:'+15% damage and +1 coin per squash.',r:'common',pack:'toys'},
 });
+// ---------- Science Lab: themed bug drops, fusion recipes, mutations ----------
+const FXN={dmg:'damage',rate:'attack speed',range:'range'};
+function fxDesc(f){const o=[];for(const [k,v] of Object.entries(f)){const p=Math.round(v*100);
+ if(FXN[k])o.push((v>=0?'+':'')+p+'% '+FXN[k]);else if(k==='coin')o.push('+'+Math.round(v)+' coins per squash');else if(k==='crit')o.push(p+'% chance for triple damage');else if(k==='pierce')o.push('ignores armor and resistances');
+ else if(k==='burn')o.push('sets bugs on fire ('+p+'%)');else if(k==='chill')o.push('chills bugs');else if(k==='stun')o.push(p+'% chance to stun');else if(k==='knock')o.push('knocks bugs back');else if(k==='bounce')o.push('hits bounce to '+Math.round(v)+' more bug'+(v>=2?'s':''));
+ else if(k==='blast')o.push('hits can explode');else if(k==='zap')o.push(p+'% chance of chain lightning');else if(k==='mark')o.push('marked bugs take +'+p+'% damage from everything');else if(k==='exec')o.push('instantly squashes bugs under '+p+'% health');else if(k==='loot')o.push(p+'% chance squashes drop loot');else if(k==='drain')o.push(p+'% chance squashes give back a crumb')}
+ return o.join(', ').replace(/^./,c=>c.toUpperCase())+'.'}
+const NEWI={
+ // ants
+ sugar:['🧂','Sugar Cube',{rate:.25},'ant'],crumbz:['🍞','Stale Crumb',{coin:1,dmg:.1},'ant'],mandible:['🦷','Ant Mandible',{dmg:.2,pierce:1},'ant'],antleg:['🦵','Ant Leg',{rate:.15,range:.1},'ant'],
+ // ladybugs
+ spot:['⚫','Lucky Spot',{crit:.1},'lady'],ladyshell:['🐞','Ladybug Shell',{dmg:.25},'lady'],aphid:['🟢','Aphid Snack',{drain:.03},'lady'],dice:['🎲','Polka Dice',{crit:.06,coin:1},'lady'],
+ // flies
+ wing:['🪽','Fly Wing',{rate:.3},'fly'],buzz:['📳','Buzz Box',{stun:.12},'fly'],ceye:['🔍','Compound Eye',{range:.2,crit:.05},'fly'],goo:['🟤','Fly Goo',{chill:.6},'fly'],
+ // beetles
+ horn:['🦏','Beetle Horn',{dmg:.2,knock:.15},'beetle'],chip:['🪨','Carapace Chip',{dmg:.3},'beetle'],dung:['💩','Dung Ball',{blast:.5},'beetle'],scarab:['🪲','Tiny Scarab',{coin:2},'beetle'],
+ // caterpillars
+ silk:['🧵','Silk Thread',{chill:.8},'cater'],cocoon:['🫘','Cocoon',{exec:.08},'cater'],munch:['🍃','Munched Leaf',{range:.25},'cater'],fuzz:['🧶','Fuzzball',{stun:.08,knock:.1},'cater'],
+ // snails
+ slime:['🫧','Slime Glob',{chill:1},'snail'],swirl:['🐚','Swirly Shell',{bounce:1},'snail'],mail:['✉️','Snail Mail',{loot:.04},'snail'],trail:['✨','Glitter Trail',{mark:.15},'snail'],
+ // wasps
+ stinger:['📍','Stinger',{burn:.3,dmg:.1},'wasp'],comb:['🍯','Honeycomb',{rate:.15,coin:1},'wasp'],wwing:['🎐','Wasp Wing',{range:.15,rate:.15},'wasp'],venom:['🧪','Venom Sac',{burn:.5},'wasp'],
+ // queen
+ jelly:['👸','Royal Jelly',{dmg:.5,rate:.25},'queen'],scepter:['🔱','Ant Scepter',{zap:.15,dmg:.2},'queen'],gegg:['🥇','Golden Egg',{coin:4,loot:.05},'queen'],
+ // gear stolen from geared bugs
+ bhelmet:['⛑️','Bug Helmet',{dmg:.2,range:.1},'g:helmet'],bshield:['🍳','Pot Lid',{knock:.2,stun:.05},'g:shield'],bsneak:['👟','Tiny Sneakers',{rate:.35},'g:sneak'],bcoat:['🧥','Tiny Raincoat',{chill:.8},'g:coat'],bmitt:['🧤','Oven Mitt',{burn:.45},'g:mitt'],
+ bvit:['💊','Vitamins',{drain:.04,dmg:.1},'g:vit'],bshades:['🕶️','Bug Shades',{crit:.12},'g:shades'],beggs:['🥚','Egg Sac',{bounce:1,dmg:.1},'g:eggs'],bghost:['👻','Bedsheet',{mark:.2},'g:ghost'],bcan:['🥫','Tin Can',{pierce:1,dmg:.15},'g:can']};
+const OLDFX={googly:{range:.25},tape:{dmg:.3},battery:{rate:.35},cap:{coin:2},ice:{chill:1},pepper:{burn:.35},yoyo:{knock:.22},duck:{stun:.15},hat:{blast:.6},fork:{pierce:1},clover:{crit:.15},ball:{bounce:1},sandwich:{dmg:.2},gum:{dmg:.8},cereal:{rate:1,dmg:-.4},fmag:{dmg:.15,coin:1},slinky:{bounce:2},kazoo:{knock:.2}};
+// [ingredient A, ingredient B, key, emoji, name, bonus effects]
+const RECIPES=[
+ ['sugar','battery','srush','⚡','Sugar Rush',{rate:.2}],['sugar','comb','chive','🍬','Candy Hive',{coin:1}],['crumbz','cap','cbank','🏦','Crumb Bank',{coin:2}],['mandible','fork','mmand','🦷','Mega Mandible',{dmg:.2}],
+ ['antleg','wing','lwings','🦗','Leggy Wings',{rate:.2}],['spot','clover','lucky','🍀','Lucky Ladybug',{crit:.1}],['ladyshell','chip','sshock','💥','Shell Shock',{stun:.08}],['aphid','bvit','smoothie','🥤','Aphid Smoothie',{drain:.03}],
+ ['dice','spot','dswarm','🎰','Dice Swarm',{crit:.08}],['wing','wwing','qwings','🪁','Quad Wings',{rate:.25}],['buzz','duck','sbuzz','📢','Squeaky Buzzer',{stun:.1}],['ceye','googly','alleyes','👁️','All the Eyes',{range:.25}],
+ ['goo','slime','goop','🟩','Goop Bomb',{blast:.4}],['horn','yoyo','hyoyo','🪀','Horn Yo-Yo',{knock:.2}],['chip','tape','atape','🔩','Armored Tape',{dmg:.25}],['dung','hat','pooper','🎊','Party Pooper',{blast:.4}],
+ ['scarab','cap','scoin','🪙','Scarab Coin',{coin:3}],['silk','ice','fweb','🕸️','Frost Web',{chill:.6,stun:.04}],['cocoon','venom','dcocoon','☠️','Death Cocoon',{exec:.05}],['munch','googly','lscope','🔭','Leaf Scope',{range:.3}],
+ ['fuzz','kazoo','fhorn','📯','Fuzz Horn',{knock:.15}],['slime','ice','slushie','🧋','Slushie',{chill:.8}],['swirl','ball','sball','🌀','Spiral Ball',{bounce:1}],['mail','scarab','jmail','📬','Junk Mail',{loot:.04}],
+ ['trail','bghost','sglitter','🪄','Spooky Glitter',{mark:.15}],['stinger','pepper','hsting','🌶️','Hot Stinger',{burn:.3}],['comb','jelly','rhoney','🍯','Royal Honey',{dmg:.25,rate:.15}],['wwing','battery','twing','🛩️','Turbo Wing',{rate:.3}],
+ ['venom','pepper','tsalsa','🫕','Toxic Salsa',{burn:.4}],['bhelmet','tape','hhat','👷','Hard Hat',{dmg:.25}],['bshield','bhelmet','kkit','⚔️','Knight Kit',{dmg:.2,stun:.05}],['bsneak','battery','zoomies','💨','Zoomies',{rate:.35}],
+ ['bcoat','silk','rsilk','🌧️','Rain Silk',{chill:.6}],['bmitt','pepper','hmitt','🔥','Hot Mitt',{burn:.4}],['bshades','clover','cluck','😎','Cool Luck',{crit:.12}],['beggs','ball','ebounce','🐣','Egg Bounce',{bounce:1}],
+ ['bcan','fork','copener','🔪','Can Opener',{dmg:.3}],['bvit','sandwich','lunch','🍱','Lunchbox',{dmg:.2,drain:.02}],['bghost','googly','geye','🫥','Ghost Eye',{mark:.1,range:.15}],['crumbz','sandwich','csand','🥪','Crumb Sandwich',{dmg:.2,coin:1}],
+ ['antleg','bsneak','rshoes','🏃','Running Shoes',{rate:.3}],['ladyshell','ball','lball','🔴','Ladyball',{bounce:1,crit:.05}],['buzz','battery','ebuzz','🔌','Electric Buzz',{zap:.12}],['ceye','bshades','specs','🤓','Bug Specs',{crit:.1,range:.1}],
+ ['goo','gum','gumgoo','🫠','Gum Goo',{chill:.6,dmg:.2}],['horn','chip','rhino','🦏','Rhino Rammer',{knock:.25,dmg:.2}],['dung','slime','stink','🤢','Stink Bomb',{blast:.5,mark:.1}],['scarab','crumbz','pchange','💰','Pocket Change',{coin:2}],
+ ['cocoon','silk','bfly','🦋','Butterfly',{range:.2,rate:.2}],['munch','sandwich','salad','🥗','Salad',{drain:.03}],['fuzz','duck','fduck','🐥','Fuzzy Duck',{stun:.12}],['swirl','slinky','mspring','➰','Mega Spring',{bounce:2}],
+ ['mail','cap','cletter','💌','Chain Letter',{loot:.03,coin:1}],['trail','hat','sparty','🎆','Sparkle Party',{blast:.4,mark:.1}],['stinger','fork','needle','🪡','Needle',{pierce:1,crit:.08}],['venom','goo','bog','⚗️','Bog Brew',{burn:.3,chill:.4}],
+ ['wwing','ceye','hawk','🦅','Hawk Eye',{range:.3,crit:.05}],['jelly','sugar','rrush','👑','Royal Rush',{rate:.35}],['scepter','battery','sscepter','🌩️','Storm Scepter',{zap:.15}],['gegg','cap','goose','🪿','Golden Goose',{coin:4}],
+ ['bshield','yoyo','lidb','🥏','Lid Bounce',{knock:.2,bounce:1}],['bcan','chip','tank','🪖','Tank Shell',{dmg:.35}],['ice','pepper','fireice','☯️','Fire and Ice',{burn:.3,chill:.6}],['tape','battery','ptape','🔋','Power Tape',{dmg:.15,rate:.15}],
+ // tier 3: fuse fusions together
+ ['srush','zoomies','hsrush','🌪️','Hyper Sugar Rush',{rate:.5}],['cbank','scoin','cempire','🏰','Crumb Empire',{coin:5}],['mmand','copener','jaws','🦈','Jaws of Doom',{dmg:.5,pierce:1}],['lucky','cluck','jbug','🎰','Jackpot Bug',{crit:.2}],
+ ['sshock','kkit','tshield','🛡️','Thunder Shield',{stun:.1,zap:.1}],['qwings','twing','jet','✈️','Jet Engine',{rate:.5}],['sbuzz','fduck','sstorm','🦆','Squeak Storm',{stun:.15}],['alleyes','hawk','eyestorm','🧿','Eye of the Storm',{range:.4,crit:.08}],
+ ['goop','stink','toxic','🛢️','Toxic Waste',{blast:.6,burn:.3}],['hyoyo','rhino','ram','🐏','Battering Ram',{knock:.4}],['atape','tank','fortress','🏯','Fortress',{dmg:.6}],['pooper','sparty','fworks','🎇','Fireworks Show',{blast:.7}],
+ ['fweb','slushie','bweb','❄️','Blizzard Web',{chill:1,stun:.08}],['dcocoon','needle','grim','💀','Grim Needle',{exec:.08}],['lscope','geye','pscope','🔮','Phantom Scope',{range:.35,mark:.15}],['sball','mspring','ibounce','♾️','Infinite Bounce',{bounce:2}],
+ ['jmail','cletter','pyramid','🔺','Pyramid Scheme',{loot:.06,coin:2}],['sglitter','specs','hspecs','👓','Haunted Specs',{mark:.2,crit:.08}],['hsting','tsalsa','dsting','🐉','Dragon Sting',{burn:.7}],['rhoney','rrush','qfeast','🫅','Queen\'s Feast',{dmg:.4,rate:.4}],
+ ['hhat','lidb','czone','🚧','Construction Zone',{dmg:.3,knock:.2}],['rsilk','bog','swamp','🐊','Swamp Thing',{chill:.8,burn:.3}],['hmitt','fireice','volcano','🌋','Volcano Glove',{burn:.6,blast:.3}],['ebounce','lball','omelette','🍳','Omelette Storm',{bounce:2,blast:.2}],
+ ['lunch','salad','hpicnic','🧺','Healthy Picnic',{drain:.06,dmg:.2}],['ebuzz','sscepter','tesla','🗼','Tesla Coil',{zap:.3}],['goose','pchange','midas','✋','Midas Touch',{coin:6,loot:.04}],['rshoes','lwings','sdemon','😈','Speed Demon',{rate:.5}],
+ ['gumgoo','bfly','gbfly','🍭','Gummy Butterfly',{chill:.5,range:.2}],['csand','chive','dtray','🧁','Dessert Tray',{coin:3,rate:.2}],['ptape','srush','oclock','🖥️','Overclocked',{rate:.4,dmg:.2}],['dswarm','jbug','lluck','🃏','Lady Luck',{crit:.25,coin:2}],
+ ['smoothie','rhoney','nectar','🌺','Nectar of Life',{drain:.06}],
+ // tier 4: legendary
+ ['jaws','fortress','titan','🗿','Titan Jaws',{dmg:1,pierce:1}],['jet','sdemon','warp','🛸','Warp Drive',{rate:1}],['tesla','tshield','sgod','⛈️','Storm God',{zap:.5,stun:.1}],['fworks','toxic','nuke','☢️','The Nuke',{blast:1}],
+ ['midas','cempire','grush','🤑','Gold Rush',{coin:10}],['grim','dsting','reaper','⚰️','Bug Reaper',{exec:.12,burn:.5}],['eyestorm','pscope','oracle','🪬','The Oracle',{range:.6,crit:.15,mark:.2}],['bweb','swamp','iceage','🧊','Ice Age',{chill:1.5,stun:.15}],
+];
+const RTIER=['common','fused','super','ultra'];
+(function buildItems(){
+ for(const [k,[e,n,fx,src]] of Object.entries(NEWI))ATT[k]={e,n,d:fxDesc(fx),r:src.startsWith('g:')?'rare':'common',fx,src,tier:1,nodrop:1};
+ const fxOf=k=>(ATT[k]&&ATT[k].fx)||OLDFX[k]||{},tierOf=k=>(ATT[k]&&ATT[k].tier)||1;
+ for(const [a,b,k,e,n,bonus] of RECIPES){const f={};for(const s of [fxOf(a),fxOf(b)])for(const [q,v] of Object.entries(s))f[q]=(f[q]||0)+v*.9;for(const [q,v] of Object.entries(bonus))f[q]=(f[q]||0)+v;
+  for(const q in f){f[q]=+f[q].toFixed(3);if(q==='pierce')f[q]=1;if(q==='bounce')f[q]=Math.min(5,Math.round(f[q]));if(q==='coin')f[q]=Math.round(f[q])}
+  const tier=Math.min(4,Math.max(tierOf(a),tierOf(b))+1);ATT[k]={e,n,d:fxDesc(f),r:RTIER[tier-1],fx:f,tier,nodrop:1,recipe:[a,b]}}
+})();
+Object.assign(RCOL,{fused:'#18b8a0',super:'#ff7a1a',ultra:'#ff3fd0'});
+const RMAP={};for(const r of RECIPES){RMAP[r[0]+'+'+r[1]]=r[2];RMAP[r[1]+'+'+r[0]]=r[2]}
+const BDROP={};for(const [k,v] of Object.entries(NEWI)){const s=v[3];(BDROP[s]=BDROP[s]||[]).push(k)}
+function bugDrop(b){const B=BUG[b.k];if(b.bg&&Math.random()<.5){const ks=Object.keys(b.bg);const L=BDROP['g:'+pick(ks)];if(L)return pick(L)}const L=BDROP[B.boss?'queen':b.k];return L&&Math.random()<.7?pick(L):null}
+function known(){try{return JSON.parse(localStorage.getItem('crumb-recipes')||'[]')}catch(e){return []}}
+function learn(k){const K=known();if(!K.includes(k)){K.push(k);localStorage.setItem('crumb-recipes',JSON.stringify(K));return true}return false}
+// tower mutations
+const TMUT={giant:['🦖','Giant',{range:.3,dmg:.4,rate:-.2}],tiny:['🐜','Tiny',{rate:.5,dmg:-.15}],radio:['☢️','Radioactive',{burn:.6}],frost:['🥶','Frosty',{chill:1,stun:.05}],twin:['👯','Twin',{rate:.45}],
+ glass:['🥂','Glass Cannon',{dmg:1,range:-.25}],golden:['🤑','Golden',{coin:3,loot:.05}],zappy:['⚡','Electric',{zap:.25}],bouncy:['🏀','Bouncy',{bounce:2}],chaos:['🌀','Chaos',{crit:.2,blast:.4}],vamp:['🧛','Vampire',{drain:.05,dmg:.2}],ghost:['👻','Spectral',{pierce:1,mark:.15}]};
+function fxAll(t){const F={};const add=(f,m)=>{for(const [q,v] of Object.entries(f))F[q]=(F[q]||0)+v*m};for(const g of allG(t)){const A=ATT[g.k];if(A&&A.fx)add(A.fx,(1+.5*(g.lv||0))*(g.mut?1.6:1))}if(t.tmut&&TMUT[t.tmut])add(TMUT[t.tmut][2],1);return F}
+function sFx(t,k){let v=0;for(const g of allG(t)){const A=ATT[g.k];if(A&&A.fx&&A.fx[k])v+=A.fx[k]*(1+.5*(g.lv||0))*(g.mut?1.6:1)}if(t.tmut&&TMUT[t.tmut]&&TMUT[t.tmut][2][k])v+=TMUT[t.tmut][2][k];return v}
+function fxProcs(b,d,type,t){const F=fxAll(t);if(!Object.keys(F).length)return;const boss=BUG[b.k].boss;
+ if(F.burn){b.burn=Math.max(b.burn,d*F.burn);b.burnT=3}
+ if(F.chill&&!BUG[b.k].slimy)b.soak=Math.max(b.soak,1.2*Math.min(2,F.chill));
+ if(F.stun&&Math.random()<F.stun)b.stun=Math.max(b.stun,boss?.15:.5);
+ if(F.knock&&!boss)b.d=Math.max(0,b.d-F.knock);
+ if(F.mark){b.mark=3;b.markV=Math.max(b.markV||0,F.mark)}
+ if(F.exec&&!boss&&b.hp>0&&b.hp<b.maxHp*F.exec){if(G.words.length<30&&Math.random()<.4)G.words.push({x:b.x,y:b.y-.5,t:.6,max:.6,txt:'EXECUTED!',col:'#2b2118',sz:18,rot:0});hurt(b,b.hp+1,type,t,{noAtt:1,quiet:1});return}
+ if(F.blast&&Math.random()<.3)splash(b.x,b.y,.5+.3*Math.min(2,F.blast),d*.4*Math.min(2,F.blast),'heat',t,{noAtt:1});
+ if(F.zap&&Math.random()<F.zap){let cur=b;const hit=[b];for(let j=0;j<3;j++){let nx=null,bd=2;for(const o of G.bugs){if(o.dead||hit.includes(o)||o.spawnT>0)continue;const q=Math.hypot(o.x-cur.x,o.y-cur.y);if(q<bd){bd=q;nx=o}}if(!nx)break;G.fx.push({x:cur.x,y:cur.y,t:.2,max:.2,line:{x2:nx.x,y2:nx.y},col:'#c08aff'});hurt(nx,d*.5,'zap',t,{noAtt:1,quiet:1});hit.push(nx);cur=nx}}
+ if(F.bounce){let n=0;for(const o of G.bugs){if(n>=Math.round(F.bounce))break;if(o===b||o.dead||o.spawnT>0||Math.hypot(o.x-b.x,o.y-b.y)>2)continue;n++;G.fx.push({x:b.x,y:b.y,t:.2,max:.2,line:{x2:o.x,y2:o.y},col:'#ff9a2a'});hurt(o,d*.4,type,t,{noAtt:1,quiet:1})}}}
+
 const BAGMAX=12;
 // Junk Workshop powers: trade spare gear for active abilities
 const JP={
@@ -521,6 +617,38 @@ function usePw(i){const P=(G.pw||[])[i];if(!P||G.state!=='play')return;const J=J
  P.cd=J[3];G.banner={text:J[0]+' '+J[1].toUpperCase()+'!',sub:J[2],t:1.2,max:1.2};G.flash=.3;G.punch=1;G.shake=Math.max(G.shake||0,.3);burstAt(COLS/2,ROWS/2,30,['#ffd23a','#fff','#7ad0ff','#ff9ec0']);renderPw()}
 function renderPw(){const el=document.getElementById('pwr');if(!el)return;const L=G.pw||[];el.hidden=!L.length;const sig=L.map(p=>p.id+Math.ceil(p.cd)).join()+G.waveOn;if(el.dataset.sig===sig)return;el.dataset.sig=sig;el.innerHTML='<span class="pwl">🔧 Junk powers</span>';
  L.forEach((P,i)=>{const J=JP[P.id],b=document.createElement('button');b.className='pwb'+(P.cd>0?' cd':' rdy');b.innerHTML=`<em>${J[0]}</em>${esc(J[1])}<small>${P.cd>0?Math.ceil(P.cd)+'s':'READY · key '+(i+1)}</small>`;b.dataset.tip=J[2]+' (recharges '+J[3]+'s)';b.onclick=()=>usePw(i);el.append(b)})}
+let labTab='fuse';
+function lab(tab){if(G.state!=='play'&&G.state!=='modal')return;G.state='modal';showOv();if(tab)labTab=tab;const sel=[];
+ const draw=(msg)=>{const K=known(),tabs=[['fuse','⚗️ Fuse'],['mut','🧬 Mutate'],['book','📖 Recipes '+K.length+'/'+RECIPES.length],['tower','☢️ Tower Lab']];
+  let body='';const grid=()=>`<div class="jgrid">${G.bag.map((g,i)=>{const A=gA(g);return `<button class="jit${sel.includes(i)?' on':''}" data-i="${i}" style="border-color:${RCOL[A.r]||'#2b2118'}"><em>${A.e}</em><b>${esc(A.n)}${g.lv?' '+GLV[g.lv]:''}</b><small style="color:${RCOL[A.r]||'#888'}!important">${A.tier?['','Tier 1','Fused','Super','ULTRA'][A.tier]:A.r}</small></button>`}).join('')||'<p class="sub">No spare items. Squash bugs: every bug type drops its own stuff!</p>'}</div>`;
+  if(labTab==='fuse'){let pv='<p class="sub">Pick two items to see if they react. Not everything mixes!</p>';
+   if(sel.length===1){const k=G.bag[sel[0]].k,rs=RECIPES.filter(r=>r[0]===k||r[1]===k),kn=rs.filter(r=>K.includes(r[2]));pv=`<p class="sub">${ATT[k].e} ${esc(ATT[k].n)} is in <b>${rs.length}</b> recipe${rs.length===1?'':'s'} (${kn.length} discovered).${kn.map(r=>`<br>${ATT[r[0]].e} + ${ATT[r[1]].e} → ${ATT[r[2]].e} ${esc(ATT[r[2]].n)}`).join('')}</p>`}
+   if(sel.length===2){const a=G.bag[sel[0]],b=G.bag[sel[1]],rk=RMAP[a.k+'+'+b.k];if(a.k===b.k)pv='<p class="sub">Two of the same item make a ★ version. Use the inventory combine button for that.</p>';else if(!rk)pv='<p class="lres no">💨 No reaction. These two don\'t mix.</p>';else{const R2=ATT[rk];pv=K.includes(rk)?`<div class="lres" style="border-color:${RCOL[R2.r]}"><em>${R2.e}</em><b>${esc(R2.n)}</b><small>${esc(R2.d)}</small></div>`:'<p class="lres">🫧 The beakers are bubbling... <b>unknown recipe!</b></p>'}
+    pv+=`<div class="row" style="justify-content:center"><button class="go" id="lfuse" ${rk&&a.k!==b.k?'':'disabled'}>⚗️ FUSE!</button></div>`}
+   body=grid()+pv}
+  else if(labTab==='mut'){const c=20+G.wave*3;body=grid()+`<p class="sub">Pick one item and zap it for <b>🪙 ${c}</b>. 55%: it turns into a different item of the same tier. 25%: it becomes a 🧬 MUTANT (+60% effects). 5%: it jumps up a tier! 15%: meltdown into junk.</p><div class="row" style="justify-content:center"><button class="go" id="lmut" ${sel.length===1&&G.coins>=c?'':'disabled'}>🧬 MUTATE! (🪙 ${c})</button></div>`}
+  else if(labTab==='book'){const own=new Set(G.bag.map(g=>g.k));body=`<p class="sub">Discovered recipes are saved across runs. Ingredients you're holding are revealed.</p><div class="rbook">${[2,3,4].map(T=>`<h4>${['','','🟢 Fused','🟠 Super','🌈 ULTRA'][T]}</h4>`+RECIPES.filter(r=>ATT[r[2]].tier===T).map(r=>{const kn=K.includes(r[2]),ia=kn||own.has(r[0]),ib=kn||own.has(r[1]);return `<div class="rrow${kn?' kn':''}">${ia?ATT[r[0]].e:'❓'} + ${ib?ATT[r[1]].e:'❓'} → ${kn?ATT[r[2]].e+' <b>'+esc(ATT[r[2]].n)+'</b> <small>'+esc(ATT[r[2]].d)+'</small>':'❓'}</div>`}).join('')).join('')}</div>`}
+  else{body=`<p class="sub">Put a tower in the mutation chamber. It gets one random mutation (a new one replaces the old).</p><div class="tlab">${G.towers.map((t,i)=>{const c=Math.max(40,Math.round(t.spent*.3));return `<div class="trow"><span class="tic" data-k="${main(t)}"></span><span><b>${esc(tName(t))}</b> Lv ${t.lvl}<br><small>${t.tmut?TMUT[t.tmut][0]+' '+TMUT[t.tmut][1]:'No mutation'}</small></span><button class="go tmb" data-i="${i}" ${G.coins>=c?'':'disabled'}>☢️ ${c}</button></div>`}).join('')||'<p class="sub">Place a tower first.</p>'}</div><p class="sub" style="font-size:11px">${Object.values(TMUT).map(m=>m[0]+' '+m[1]).join(' · ')}</p>`}
+  ov.innerHTML=`<div class="card labc"><h2>🧪 Science Lab</h2><div class="ltabs">${tabs.map(([k,n])=>`<button class="ltab${k===labTab?' on':''}" data-t="${k}">${n}</button>`).join('')}</div>${msg||''}${body}<div class="row" style="justify-content:center;margin-top:8px"><button id="lx">Close</button></div></div>`;
+  ov.querySelectorAll('.ltab').forEach(b=>b.onclick=()=>{labTab=b.dataset.t;sel.length=0;draw()});ov.querySelector('#lx').onclick=()=>closeOv();
+  ov.querySelectorAll('.tic').forEach(e=>e.append(icon(e.dataset.k)));
+  ov.querySelectorAll('.jit').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=sel.indexOf(i);if(j>=0)sel.splice(j,1);else{sel.push(i);if(sel.length>(labTab==='mut'?1:2))sel.shift()}draw()});
+  const fz=ov.querySelector('#lfuse');if(fz)fz.onclick=()=>{const a=G.bag[sel[0]],b=G.bag[sel[1]],rk=RMAP[a.k+'+'+b.k];if(!rk)return;G.bag=G.bag.filter((g,i)=>!sel.includes(i));const mut=Math.random()<.12?1:0;G.bag.push({k:rk,n:0,nw:1,mut});G.newGear=(G.newGear||0)+1;const R2=ATT[rk],nw=learn(rk);sel.length=0;renderBag();confetti();popFx(fz,[R2.e,'⚗️','✨','🫧'],22);
+   draw(`<div class="lres big" style="border-color:${RCOL[R2.r]}"><i>${nw?'🎉 NEW RECIPE DISCOVERED!':'⚗️ Fused!'}${mut?' 🧬 IT MUTATED!':''}</i><em>${R2.e}</em><b>${mut?'🧬 ':''}${esc(R2.n)}</b><small>${esc(R2.d)}</small></div>`)};
+  const mb=ov.querySelector('#lmut');if(mb)mb.onclick=()=>{const c=20+G.wave*3;if(G.coins<c)return;G.coins-=c;const g=G.bag[sel[0]],T=ATT[g.k].tier||1,r=Math.random();let txt;
+   const same=t2=>Object.keys(ATT).filter(k=>(ATT[k].tier||1)===t2&&k!==g.k&&!['boss','mythic'].includes(ATT[k].r)&&ATT[k].r!=='cursed');
+   if(r<.55){g.k=pick(same(T));g.mut=0;txt='🔀 It turned into '+ATT[g.k].e+' '+ATT[g.k].n+'!'}else if(r<.8){g.mut=1;txt='🧬 MUTANT '+ATT[g.k].e+' '+ATT[g.k].n+'! Effects +60%!'}else if(r<.85&&T<4){g.k=pick(same(T+1));g.mut=0;txt='🚀 TIER UP! It became '+ATT[g.k].e+' '+ATT[g.k].n+'!'}else{g.k=pick(Object.keys(NEWI));g.mut=0;g.lv=0;txt='💥 MELTDOWN! All that\'s left is '+ATT[g.k].e+' '+ATT[g.k].n+'.'}
+   g.nw=1;renderBag();popFx(mb,['🧬','⚡','💥'],18);G.flash=.3;draw(`<p class="lres">${esc(txt)}</p>`)};
+  ov.querySelectorAll('.tmb').forEach(b=>b.onclick=()=>{const t=G.towers[+b.dataset.i],c=Math.max(40,Math.round(t.spent*.3));if(G.coins<c)return;G.coins-=c;t.spent+=c;const ks=Object.keys(TMUT).filter(k=>k!==t.tmut);t.tmut=pick(ks);const M=TMUT[t.tmut];burstAt(t.x,t.y,30,['#7aff7a','#fff','#ffd23a']);G.words.push({x:t.x,y:t.y-.8,t:1.4,max:1.4,txt:M[0]+' '+M[1].toUpperCase()+'!',col:'#7aff7a',sz:26,rot:rnd(-.1,.1)});draw(`<p class="lres">☢️ Your ${esc(tName(t))} mutated: <b>${M[0]} ${M[1]}</b>! ${esc(fxDesc(M[2]))}</p>`)})};
+ draw()}
+function fingCost(){return Math.round(40*Math.pow(1.7,G.fLv||0))}
+function fingDmg(){return 3*hpMul(Math.max(1,G.wave))*Math.pow(1.45,G.fLv||0)}
+function tapClick(p){if(G.state!=='play'||G.place||G.moveT||G.throwG||G.mergeFrom||G.fuseFrom||G.placeBox)return false;
+ if(G.waveOn){let best=null,bd=.6;for(const b of G.bugs){if(b.dead||b.spawnT>0)continue;const q=Math.hypot(b.x-p.x,b.y-p.y);if(q<bd){bd=q;best=b}}
+  if(best){const d=fingDmg();hurt(best,d,'blunt',null,{});best.stun=Math.max(best.stun,BUG[best.k].boss?0:.15);G.taps=(G.taps||0)+1;G.fx.push({x:best.x,y:best.y,t:.25,max:.25,ring:.5,col:'#fff'});burstAt(best.x,best.y,5,['#fff','#ffd23a']);if(G.words.length<30)G.words.push({x:best.x,y:best.y-.5,t:.5,max:.5,txt:pick(['BONK!','POKE!','FLICK!','TAP!']),col:'#fff',sz:18,rot:rnd(-.3,.3)});G.shake=Math.max(G.shake||0,.05);return true}}
+ const P=paths[0].pts,e=P[P.length-2],ex=Math.min(W-78,e.x*TS-4),ey=clamp(e.y*TS,70,H-70);
+ if(Math.hypot(p.x*TS-ex,p.y*TS-ey)<55){const c=Math.round((1+(G.fLv||0))*(1+G.wave*.05));G.coins+=c;G.baseHit=Math.max(G.baseHit||0,.15);G.words.push({x:ex/TS+rnd(-.4,.4),y:ey/TS-.8,t:.6,max:.6,txt:'+'+c+' 🪙',col:'#ffd23a',sz:16,rot:rnd(-.2,.2)});burstAt(ex/TS,ey/TS,4,['#ffd23a','#fff']);return true}
+ return false}
 function workshop(){if(G.state!=='play')return;G.state='modal';showOv();const sel=new Set();const draw=()=>{const cost=jCost(),v=[...sel].reduce((a,i)=>a+jVal(G.bag[i]),0),owned=(G.pw||[]).map(p=>p.id),left=Object.keys(JP).filter(k=>!owned.includes(k));
  ov.innerHTML=`<div class="card"><h2>🔧 Junk Workshop</h2><p class="sub">Feed spare gear into the machine to build a <b>Junk Power</b>: a button you can fire during waves. Pick junk worth <b>${cost}</b> (★ items count extra). Your bag holds ${BAGMAX} items, and drops past that get sold for scraps.</p>
  <div class="jgrid">${G.bag.map((g,i)=>{const A=gA(g);return `<button class="jit${sel.has(i)?' on':''}" data-i="${i}"><em>${A.e||ATT[g.k].e}</em><b>${esc(A.n)}${g.lv?' '+GLV[g.lv]:''}</b><small>worth ${jVal(g)}</small></button>`}).join('')||'<p class="sub">No spare gear yet. Squash bugs to get some!</p>'}</div>
@@ -739,10 +867,10 @@ function endWave(){
 function newTower(k,x,y){const t={id:Math.random(),x:x+.5,y:y+.5,gx:x,gy:y,lvl:has('overtime')?2:1,mods:[{k,p:1,cd:rnd(0,.3),tgt:null,ramp:0}],syn:[],flags:{},spent:0,kills:0,dealt:0,ang:0,anim:0,born:G.time,gear:[],rank:0,innate:[]};return t}
 function main(t){return t.mods.reduce((a,b)=>b.p>a.p?b:a).k}
 function tName(t){if(t.mods.length===1)return TW[t.mods[0].k].n;return t.mods.map(m=>TW[m.k].n.split(' ').pop()).join('-')}
-function tRange(t,m){let r=TW[m.k].range*(1+.08*(t.lvl-1))*(1+.12*(t.rank||0));if(has('cord'))r*=1.15;if(has('telescope'))r*=1.15;if(t.flags.rangeMul)r*=1+t.flags.rangeMul;if(t.flags.range)r+=t.flags.range;if(wx()==='fog')r*=.75;r*=Math.pow(1.25,gN(t,'googly'))*Math.pow(1.4,gN(t,'disco'));return r}
+function tRange(t,m){let r=TW[m.k].range*(1+.08*(t.lvl-1))*(1+.12*(t.rank||0));if(has('cord'))r*=1.15;if(has('telescope'))r*=1.15;if(t.flags.rangeMul)r*=1+t.flags.rangeMul;if(t.flags.range)r+=t.flags.range;r*=Math.max(.3,1+sFx(t,'range'));if(wx()==='fog')r*=.75;r*=Math.pow(1.25,gN(t,'googly'))*Math.pow(1.4,gN(t,'disco'));return r}
 function coffeeBoost(t){let b=0;for(const o of G.towers){if(o===t)continue;const m=o.mods.find(m=>m.k==='coffee');if(!m)continue;if(Math.hypot(o.x-t.x,o.y-t.y)<=tRange(o,m)+.01)b+=.3*m.p*(1+.15*(o.lvl-1))*(1+.3*(o.rank||0))*(has('mug')?2:1)*(1+(o.flags.brew||0))}return b}
-function tRate(t,m){let r=(G.fever>0?1.6:1)*(has('rocketfuel')?1.25:1)*TW[m.k].rate*(1+.1*(t.lvl-1))*(1+coffeeBoost(t))*(1+.1*(t.rank||0));if(has('espresso'))r*=1.2;if(t.flags.selfRate)r*=1+t.flags.selfRate;r*=Math.pow(1.35,gN(t,'battery'))*Math.pow(1.4,gN(t,'disco'))*Math.pow(2,gN(t,'cereal'))*Math.pow(2,gN(t,'clock'));if(has('leaky'))r*=1.6;if(G.honk>0)r*=2;if(G.lootRate>0)r*=1.5;if(G.eight==='rate')r*=1.4;if(wx()==='pollen')r*=.8;return r}
-function tDmg(t,m){let d=(has('anvil')?1.35:1)*(has('hotsauce')?1.6:1)*TW[m.k].dmg*m.p*Math.pow(1.45,t.lvl-1)*(1+G.snow)*Math.pow(1.6,t.rank||0);if(t.flags.dmgMul)d*=1+t.flags.dmgMul;{const lb=latteB(t);if(lb)d*=1+lb}
+function tRate(t,m){let r=(G.fever>0?1.6:1)*(has('rocketfuel')?1.25:1)*TW[m.k].rate*(1+.1*(t.lvl-1))*(1+coffeeBoost(t))*(1+.1*(t.rank||0));if(has('espresso'))r*=1.2;if(t.flags.selfRate)r*=1+t.flags.selfRate;r*=Math.max(.2,1+sFx(t,'rate'));r*=Math.pow(1.35,gN(t,'battery'))*Math.pow(1.4,gN(t,'disco'))*Math.pow(2,gN(t,'cereal'))*Math.pow(2,gN(t,'clock'));if(has('leaky'))r*=1.6;if(G.honk>0)r*=2;if(G.lootRate>0)r*=1.5;if(G.eight==='rate')r*=1.4;if(wx()==='pollen')r*=.8;return r}
+function tDmg(t,m){let d=(has('anvil')?1.35:1)*(has('hotsauce')?1.6:1)*TW[m.k].dmg*m.p*Math.pow(1.45,t.lvl-1)*(1+G.snow)*Math.pow(1.6,t.rank||0);if(t.flags.dmgMul)d*=1+t.flags.dmgMul;d*=Math.max(.1,1+sFx(t,'dmg'));{const lb=latteB(t);if(lb)d*=1+lb}
  const ty=TW[m.k].type;if(ty==='sharp'&&has('pencil'))d*=1.6;if(ty==='heat'&&has('sauce'))d*=1.6;if(ty==='wet'&&has('magnet'))d*=1.6;if((ty==='blunt'||ty==='wind')&&has('brick'))d*=1.6;
  if(t.gear){d*=Math.pow(1.3,gN(t,'tape'))*Math.pow(1.8,gN(t,'gum'))*Math.pow(1.4,gN(t,'disco'))*Math.pow(.6,gN(t,'cereal'))*Math.pow(1.6,gN(t,'crown'))*Math.pow(1.15,gN(t,'fmag'));for(const g of t.gear)if(g.k==='sandwich')d*=1+.08*g.n;if(has('sock')&&t.gear.length<slots())d*=1.3}
  {const w=wx();if(ty==='heat'&&w==='rain')d*=.6;if(ty==='heat'&&w==='heat')d*=1.4;if(m.k==='fan'&&w==='wind')d*=1.5}
@@ -758,12 +886,12 @@ function sellVal(t){return has('mirror')?0:Math.round(t.spent*.7)}
 /* ---------- combat ---------- */
 function hurt(b,d,type,t,o={}){
  if(b.dead)return;if(t&&t.flags.crit4&&Math.random()<Math.min(.8,.2*t.flags.crit4)){d*=4;if(G.words.length<30&&Math.random()<.3)G.words.push({x:b.x,y:b.y-.5,t:.6,max:.6,txt:'CRIT!',col:'#ff4a5a',sz:20,rot:rnd(-.2,.2)})}
- const gr=t&&allG(t).length&&!o.noAtt;
+ const gr=t&&(allG(t).length||t.tmut)&&!o.noAtt;
  if(gr&&gN(t,'gum')&&!o.beam&&Math.random()<.2*gN(t,'gum')){if(G.words.length<30&&Math.random()<.5)G.words.push({x:b.x,y:b.y-.3,t:.5,max:.5,txt:'STUCK!',col:'#ff9ec0',sz:16,rot:rnd(-.2,.2)});return}
- const cc=(has('penny')?.1:0)+((t&&t.flags.crit)||0)+(gr?.15*gN(t,'clover'):0);
+ const cc=(has('penny')?.1:0)+((t&&t.flags.crit)||0)+(gr?.15*gN(t,'clover')+sFx(t,'crit'):0);if(b.mark>0)d*=1+(b.markV||0);
  if(cc&&Math.random()<cc){d*=3;o.crit=1}
  if(has('laser')&&!b.lased&&t){b.lased=1;d*=3;o.crit=1}
- const fork=gr&&gN(t,'fork');
+ const fork=gr&&(gN(t,'fork')||sFx(t,'pierce'));
  if(BUG[b.k].armor&&(type==='sharp')&&!fork)d*=.5;
  if(b.resist.includes(type)&&!fork)d*=.4;
  if(b.soak>0&&has('magnet'))d*=1.25;
@@ -775,6 +903,7 @@ function hurt(b,d,type,t,o={}){
  if(b.hp<=0&&!b.dead){b.dead=1;kill(b,t)}
 }
 function gearProcs(b,d,type,t){
+ fxProcs(b,d,type,t);if(b.dead)return;
  for(const g of allG(t)){const k=g.k;
   if(k==='pepper'){b.burn=Math.max(b.burn,d*.35);b.burnT=3}
   else if(k==='slinky'){let hit=0;for(const o of G.bugs){if(hit>=2)break;if(o===b||o.dead||o.spawnT>0)continue;if(Math.hypot(o.x-b.x,o.y-b.y)<2){hit++;G.fx.push({x:b.x,y:b.y,t:.25,max:.25,line:{x2:o.x,y2:o.y},col:'#c08aff'});hurt(o,d*.35,type,t,{noAtt:1,quiet:1})}}}
@@ -810,15 +939,16 @@ function drawLoot(c){if(!G.loot)return;c.save();c.textAlign='center';c.textBasel
   if(L.k!=='coin'&&Math.random()<.04&&G.fx.length<600)G.fx.push({x:L.x+rnd(-.3,.3),y:L.y-.3,vx:0,vy:-1,t:.5,max:.5,glow:1,col:E[2],sz:4})}
  c.restore()}
 function kill(b,t){
+ if(t){const lc=sFx(t,'loot'),dr=sFx(t,'drain');if(lc&&Math.random()<lc)spawnLoot(b.x,b.y);if(dr&&Math.random()<dr){G.crumbs++;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs);if(G.words.length<30)G.words.push({x:b.x,y:b.y-.5,t:.7,max:.7,txt:'+1 🍪',col:'#e0a060',sz:18,rot:0})}}
  if(b.bg&&b.bg.eggs&&!b.small){G._noBG=1;for(let i=0;i<2;i++){spawn(b.k,Math.max(0,b.d-.2-i*.25),false,b.p);const n=G.bugs[G.bugs.length-1];n.hp=n.maxHp=b.maxHp*.35;n.small=1;n.r*=.8}G._noBG=0;if(G.words.length<30)G.words.push({x:b.x,y:b.y-.4,t:.7,max:.7,txt:'SPLIT!',col:'#ffe066',sz:20,rot:0})}
  if(b.bg&&Math.random()<.12*Object.keys(b.bg).length)spawnLoot(b.x,b.y);
  if(t&&t.flags.boomKill&&(G._boomD||0)<3){G._boomD=(G._boomD||0)+1;splash(b.x,b.y,1.1,b.maxHp*.3*t.flags.boomKill,'heat',null,{noAtt:1});burstAt(b.x,b.y,10,['#ff9a2a','#ffd23a']);G._boomD--}
  {const B0=BUG[b.k],n=B0.boss?5:b.rare?2:(b.el&&Math.random()<.5)||Math.random()<.07?1:0;for(let i=0;i<n;i++)spawnLoot(b.x,b.y,B0.boss&&i===0?'gem':null)}
- G.kills++;const B=BUG[b.k];let g=B.gold+(has('jam')?1:0)+(has('goldtooth')?3:0)+(t&&t.flags.cash?1:0)+(t?2*gN(t,'cap')+3*gN(t,'crown')+gN(t,'fmag'):0);if(b.el)g*=3;if(has('clown'))g*=2;if(G.eight==='gold')g*=2;if(wx()==='fog')g=Math.round(g*1.5);if(wx()==='pollen')g+=1;if(G.insMax)g=Math.round(g*(1+.06*G.insMax));G.coins+=g;
+ G.kills++;const B=BUG[b.k];let g=B.gold+(has('jam')?1:0)+(has('goldtooth')?3:0)+(t&&t.flags.cash?1:0)+(t?2*gN(t,'cap')+3*gN(t,'crown')+gN(t,'fmag')+Math.round(sFx(t,'coin')):0);if(b.el)g*=3;if(has('clown'))g*=2;if(G.eight==='gold')g*=2;if(wx()==='fog')g=Math.round(g*1.5);if(wx()==='pollen')g+=1;if(G.insMax)g=Math.round(g*(1+.06*G.insMax));G.coins+=g;
  if(has('compost'))G.compost+=.0015;
  if(has('pinata')&&++G.pinN%50===0){const pc=40+G.wave*3;G.coins+=pc;dropGear(b.x,b.y,null,1);burstAt(b.x,b.y,30,['#ff4a5a','#ffd23a','#2f9df1','#9ae06a']);G.words.push({x:b.x,y:b.y-.5,t:1.1,max:1.1,txt:'🪅 PIÑATA! +'+pc,col:'#ff9ec0',sz:30,rot:rnd(-.1,.1)})}
  if(b.rare)rareLoot(b);
- {let ch=B.boss?1:b.el?.5:.035;if(has('lint'))ch*=2;if(has('magnet'))ch*=1.6;if(Math.random()<ch)dropGear(b.x,b.y,B.boss?'disco':null);if(B.boss)dropGear(b.x+.4,b.y+.2,null,1)}
+ {let ch=(B.boss?1:b.el?.5:.035)+(b.bg?.1*Object.keys(b.bg).length:0);if(has('lint'))ch*=2;if(has('magnet'))ch*=1.6;if(Math.random()<ch)dropGear(b.x,b.y,B.boss?'disco':bugDrop(b));if(B.boss)dropGear(b.x+.4,b.y+.2,null,1)}
  if(has('whoopee')&&++G.tootN%25===0){for(const o of G.bugs)if(!o.dead)o.stun=Math.max(o.stun,BUG[o.k].boss?.3:1);G.words.push({x:COLS/2,y:ROWS/2,t:1.1,max:1.1,txt:'TOOOOT!',col:'#9ae06a',sz:56,rot:rnd(-.1,.1)});G.shake=.3}
  if(has('glitter')){const gx=b.x,gy=b.y,gd=b.maxHp*.25;G.fx.push({x:gx,y:gy,t:.35,max:.35,ring:.9,col:'#ff9ef0'});for(let i=0;i<6;i++){const a=rnd(0,TAU),v=rnd(1,2.5);G.fx.push({x:gx,y:gy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.5,max:.5,col:pick(['#ff9ef0','#c8f0ff','#fff3a0']),sz:rnd(4,7),star:1,rot:rnd(0,6)})}for(const o of G.bugs)if(!o.dead&&o!==b&&Math.hypot(o.x-gx,o.y-gy)<.9+o.r)hurt(o,gd,'blunt',null,{quiet:1})}
  if(t)t.kills++;
@@ -881,7 +1011,7 @@ function update(dt){if(G.slowmo>0){G.slowmo-=dt;dt*=.3}G.punch=Math.max(0,(G.pun
  if(G.waveOn){G.spawnT-=dt;while(G.queue.length&&G.spawnT<=0){const q=G.queue.shift();if(q.rare){spawnRare(q.rare);G.spawnT+=q.t;continue}spawn(q.k,0,(G.wave>=8&&Math.random()<.03*(G.wave/8)+.015*(G.insMax||0))||(wx()==='moon'&&!BUG[q.k].boss&&Math.random()<.22));G.spawnT+=q.t}}
  for(const b of G.bugs){if(b.dead)continue;b.t+=dt;if(b.emg>0)b.emg-=dt;b.flash-=dt;
   if(b.burnT>0){b.burnT-=dt;b.tick=(b.tick||0)-dt;if(b.tick<=0){b.tick=.25;hurt(b,b.burn*.25,'heat',null,{quiet:1})}if(b.dead)continue}
-  b.soak-=dt;b.stun-=dt;if(b.bg){if(b.bg.coat){b.soak=0;b.icy=0}if(b.bg.mitt)b.burnT=0;if(b.bg.shades)b.stun=0;if(b.bg.vit)b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.04*dt)}b.lit=(b.lit||0)-dt;b.litD=(b.litD||0)-dt;b.icy=(b.icy||0)-dt;let sp=(b.lit>0?(b.litD>0?.6:.75):1)*b.spd*(b.soak>0?(b.icy>0?.35:.6):1)*(b.stun>0?0:1)*(has('clown')?1.25:1)*(G.eight==='slow'?.75:1)*(G.lootSlow>0?.5:1)*wxSpd(b);b.d+=sp*dt;const q=posAt(b.d,b.p);b.x=q.x;b.y=q.y;b.a=q.a;
+  b.soak-=dt;b.stun-=dt;if(b.bg){if(b.bg.coat){b.soak=0;b.icy=0}if(b.bg.mitt)b.burnT=0;if(b.bg.shades)b.stun=0;if(b.bg.vit)b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.04*dt)}if(b.mark>0)b.mark-=dt;b.lit=(b.lit||0)-dt;b.litD=(b.litD||0)-dt;b.icy=(b.icy||0)-dt;let sp=(b.lit>0?(b.litD>0?.6:.75):1)*b.spd*(b.soak>0?(b.icy>0?.35:.6):1)*(b.stun>0?0:1)*(has('clown')?1.25:1)*(G.eight==='slow'?.75:1)*(G.lootSlow>0?.5:1)*wxSpd(b);b.d+=sp*dt;const q=posAt(b.d,b.p);b.x=q.x;b.y=q.y;b.a=q.a;
   if(b.k==='queen'&&(b.spawnAnt=(b.spawnAnt||3)-dt)<=0){b.spawnAnt=3;for(let i=0;i<2;i++)spawn('ant',b.d+.2+i*.2,false,b.p)}
   if(b.d>=paths[b.p].len&&has('trampoline')&&!b.bounced){b.bounced=1;b.d=Math.max(0,b.d-5);G.words.push({x:b.x,y:b.y-.4,t:.8,max:.8,txt:'BOING!',col:'#7ad0ff',sz:26,rot:rnd(-.2,.2)})}
   if(b.d>=paths[b.p].len&&b.rare){b.dead=1;toast(RARE[b.rare].e+' The '+RARE[b.rare].n+' got away!','#e0483e');continue}
@@ -1188,7 +1318,7 @@ function render(){
  drawBase(c);drawHoles(c);
  const ents=[...G.towers.map(t=>({y:t.y,t})),...G.bugs.map(b=>({y:b.y,b}))].sort((a,b)=>a.y-b.y);
  for(const e of ents){if(e.t){const t=e.t;if(G.mergeFrom&&canMerge(G.mergeFrom,t)){const rc=rankCol((t.rank||0)+1);c.strokeStyle=rc;c.lineWidth=4;c.setLineDash([6,4]);c.lineDashOffset=-G.time*30;c.beginPath();c.roundRect(t.gx*TS+2,t.gy*TS+2,TS-4,TS-4,10);c.stroke();c.setLineDash([])}if(G.fuseFrom&&t!==G.fuseFrom){c.strokeStyle='#ffd23a';c.lineWidth=3;c.setLineDash([5,4]);c.beginPath();c.roundRect(t.gx*TS+3,t.gy*TS+3,TS-6,TS-6,8);c.stroke();c.setLineDash([])}
-   if(t===G.mHover){c.save();c.strokeStyle='#fff';c.lineWidth=5;c.shadowColor='#ffd23a';c.shadowBlur=18;c.beginPath();c.arc(t.x*TS,t.y*TS,30+3*Math.sin(G.time*8),0,TAU);c.stroke();c.restore()}if(t===sel){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.roundRect(t.gx*TS+2,t.gy*TS+2,TS-4,TS-4,8);c.stroke()}drawFaceInd(c,t,t===sel);drawTower(c,t,t.x*TS,t.y*TS);drawSockets(c,t);if(t._brew){c.font='14px sans-serif';c.textAlign='center';c.fillText('☕',t.x*TS-17,t.y*TS-14+Math.sin(G.time*3+t.id*5)*2);c.globalAlpha=.5;c.fillStyle='#fff';c.beginPath();c.arc(t.x*TS-17+Math.sin(G.time*4)*2,t.y*TS-26-(G.time*12%8),2.5,0,TAU);c.fill();c.globalAlpha=1}if(!G.waveOn||true){if(t._mr){const bx=t.x*TS+16,by=t.y*TS-20+Math.sin(G.time*5+t.id*9)*2;c.fillStyle=rankCol((t.rank||0)+1);c.strokeStyle='#2b2118';c.lineWidth=2;c.beginPath();c.arc(bx,by,9,0,TAU);c.fill();c.stroke();c.font='11px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('💎',bx,by+1);c.textBaseline='alphabetic'}}if(t.gear&&t.gear.length){const n=t.gear.length;c.font='11px sans-serif';c.textAlign='center';c.textBaseline='middle';t.gear.forEach((g,i)=>{const gx=t.x*TS+(i-(n-1)/2)*15,gy=t.y*TS+20;c.fillStyle='#fff';c.strokeStyle=RCOL[ATT[g.k].r];c.lineWidth=2;c.beginPath();c.arc(gx,gy,7,0,TAU);c.fill();c.stroke();c.fillText(ATT[g.k].e,gx,gy+1)});c.textBaseline='alphabetic'}}else drawBug(c,e.b)}
+   if(t===G.mHover){c.save();c.strokeStyle='#fff';c.lineWidth=5;c.shadowColor='#ffd23a';c.shadowBlur=18;c.beginPath();c.arc(t.x*TS,t.y*TS,30+3*Math.sin(G.time*8),0,TAU);c.stroke();c.restore()}if(t===sel){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.roundRect(t.gx*TS+2,t.gy*TS+2,TS-4,TS-4,8);c.stroke()}drawFaceInd(c,t,t===sel);drawTower(c,t,t.x*TS,t.y*TS,t.tmut==='giant'?1.2:t.tmut==='tiny'?.8:1);drawSockets(c,t);if(t.tmut&&TMUT[t.tmut]){c.save();c.font='15px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(120,255,120,.35)';c.beginPath();c.arc(t.x*TS-18,t.y*TS-18,10+Math.sin(G.time*6+t.id*5),0,TAU);c.fill();c.fillText(TMUT[t.tmut][0],t.x*TS-18,t.y*TS-17);c.restore()}if(t._brew){c.font='14px sans-serif';c.textAlign='center';c.fillText('☕',t.x*TS-17,t.y*TS-14+Math.sin(G.time*3+t.id*5)*2);c.globalAlpha=.5;c.fillStyle='#fff';c.beginPath();c.arc(t.x*TS-17+Math.sin(G.time*4)*2,t.y*TS-26-(G.time*12%8),2.5,0,TAU);c.fill();c.globalAlpha=1}if(!G.waveOn||true){if(t._mr){const bx=t.x*TS+16,by=t.y*TS-20+Math.sin(G.time*5+t.id*9)*2;c.fillStyle=rankCol((t.rank||0)+1);c.strokeStyle='#2b2118';c.lineWidth=2;c.beginPath();c.arc(bx,by,9,0,TAU);c.fill();c.stroke();c.font='11px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('💎',bx,by+1);c.textBaseline='alphabetic'}}if(t.gear&&t.gear.length){const n=t.gear.length;c.font='11px sans-serif';c.textAlign='center';c.textBaseline='middle';t.gear.forEach((g,i)=>{const gx=t.x*TS+(i-(n-1)/2)*15,gy=t.y*TS+20;c.fillStyle='#fff';c.strokeStyle=RCOL[ATT[g.k].r];c.lineWidth=2;c.beginPath();c.arc(gx,gy,7,0,TAU);c.fill();c.stroke();c.fillText(ATT[g.k].e,gx,gy+1)});c.textBaseline='alphabetic'}}else drawBug(c,e.b)}
  c.globalCompositeOperation='lighter';
  for(const t of G.towers)for(const m of t.mods)if(m.beam){const w=3+m.ramp*3;c.strokeStyle='rgba(255,200,60,.5)';c.lineWidth=w*3;c.beginPath();c.moveTo(t.x*TS,t.y*TS);c.lineTo(m.beam.x*TS,m.beam.y*TS);c.stroke();c.strokeStyle='rgba(255,250,200,.95)';c.lineWidth=w;c.stroke();c.fillStyle='rgba(255,220,120,.8)';c.beginPath();c.arc(m.beam.x*TS,m.beam.y*TS,8+m.ramp*5+Math.random()*3,0,TAU);c.fill()}
  for(const f of G.fx)if(f.glow){const al=Math.max(0,f.t/f.max);c.globalAlpha=al;c.fillStyle=f.col;c.beginPath();c.arc(f.x*TS,f.y*TS,f.sz*al+1,0,TAU);c.fill()}
@@ -1269,7 +1399,7 @@ function renderShop(){
   b.append(icon(k));const tx=document.createElement('span');tx.className='tx';const s=document.createElement('span');s.textContent=TW[k].n;const m=document.createElement('small');m.textContent=un?'🪙 '+cost(k):'🔒 Locked';tx.append(s,m);b.append(tx);b._tip=()=>towerTip(k);b.dataset.tip='1';if(!un)b.classList.add('lock');b.dataset.k=k;if(un&&G.newT&&G.newT.includes(k)){b.classList.add('isnew');const nb=document.createElement('b');nb.className='newb';nb.textContent='NEW!';b.append(nb)}
   b.onclick=()=>{if(!G.unlocked.includes(k)){toast('🔒 '+TW[k].n+(stageOfT(k)>=0?' unlocks when you reach the '+STAGES[stageOfT(k)].n+' zone (wave '+stageOfT(k)*30+')':' is locked. Towers unlock at each treasure pick (next after wave '+nextUnlockWave()+')'),'#b07a1a');b.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:220});return}if(G.newT)G.newT=G.newT.filter(x=>x!==k);G.place=G.place===k?null:k;G.placeBox=null;G.moveT=null;G.sel=null;G.fuseFrom=null;renderShop();renderSel()};shopEl.append(b)});
 }
-function updBtns(){renderPw();{const wb=document.getElementById('wsb');if(wb)wb.className=G.bag.length>=jCost()?'go':''}
+function updBtns(){renderPw();{const fb=document.getElementById('fingb');if(fb)fb.textContent='👆 Lv '+(G.fLv||0)+' · 🪙 '+fmt(fingCost())}{const wb=document.getElementById('wsb');if(wb)wb.className=G.bag.length>=jCost()?'go':''}
  const wb=document.getElementById('wave');wb.textContent=G.waveOn?'Wave '+G.wave+' running':'Start wave '+(G.wave+1)+(G.nextWx&&G.nextWx!=='sun'?' '+WX[G.nextWx].e:'');wb.disabled=G.waveOn||G.state!=='play';
  {const ib=document.getElementById('invb');ib.textContent=G.newGear?G.newGear+' new!':'Open';ib.className=G.newGear?'go':''}
  document.getElementById('speed').textContent='⏩ '+G.speed+'x';document.getElementById('auto').textContent='Auto-start: '+(G.auto?'ON':'off');document.getElementById('auto').className=G.auto?'on':'';
@@ -1286,7 +1416,7 @@ function renderSel(){
  const dmg=TW[mk.k].dmg?tDmg(t,mk):0,rate=TW[mk.k].rate?tRate(t,mk):0,rng=tRange(t,mk),pay=piggyPay(t);
  const bar=(lbl,v,w,col)=>`<span>${lbl}</span><div class="bar2"><i style="width:${clamp(w,4,100)}%;background:linear-gradient(90deg,${col})"></i></div><span>${v}</span>`;
  const tc=t.lvl>=5?'#ff3fd0':['#c98a4a','#c98a4a','#9aa8b8','#ffb02a'][Math.min(3,t.lvl-1)];
- selEl.innerHTML=`<button class="x" id="selx" title="Close">✕</button><h3>${esc(TW[main(t)].n)}</h3><div class="selhead"><div class="portrait" id="pt"></div><div><div class="selname">${esc(tName(t))} <span style="font:700 12px Fredoka;color:#fff;background:${RANKS[t.rank||0].c};border:2px solid #2b2118;border-radius:99px;padding:1px 8px;vertical-align:middle">${'💎'.repeat(t.rank||0)} ${RANKS[t.rank||0].n}</span></div><div class="stars" style="color:${tc}">${'★'.repeat(Math.min(t.lvl,10))}${t.lvl>10?' +'+(t.lvl-10):''} <span class="sub" style="font:600 12px Inter">Level ${t.lvl}</span></div><div class="sub" style="font-size:12px">💀 ${t.kills} squashed · 💥 ${fmt(t.dealt)} damage</div></div></div><div class="row" id="sb"></div>${sec('stats','📊 Stats',`<div class="bars">${dmg?bar('💥 DMG',dmg<10?dmg.toFixed(1):fmt(dmg),Math.log2(dmg+1)*9,'#ff7a6a,#e0303a'):''}${rate?bar('⚡ SPEED',rate.toFixed(1)+'/s',rate*22,'#ffd23a,#ff9a2a'):''}${rng?bar('🎯 RANGE',rng.toFixed(1),rng*22,'#7ad0ff,#2f7dd1'):''}${pay?bar('🪙 PAY',pay+'/wave',Math.log2(pay+1)*12,'#ffe27a,#ffb02a'):''}${t.mods.some(m=>m.k==='coffee')?bar('☕ BOOST','+'+Math.round(30*(1+.15*(t.lvl-1))*(1+.3*(t.rank||0))*(has('mug')?2:1)*(1+(t.flags.brew||0)))+'%',60,'#c08a5a,#6b4a32'):''}</div>`)}${sec('abil','✨ Abilities & perks',`<div class="mods">${mods}${syn}${Object.entries((t.abil||[]).reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>{const a=abilName(id);return a?`<div style="color:#1a6aa8"><b>${a[1]} ${esc(a[2])}${n>1?' x'+n:''}</b> · ${esc(a[3])}</div>`:''}).join('')}<div class="sub" style="font-size:11px">Next upgrade pick at level ${(Math.floor(t.lvl/3)+1)*3}${t.lvl>=9?' (MEGA picks!)':''}.</div>${(t.innate||[]).map(g=>`<div style="color:#8a40ff"><b>💎 Perk: ${ATT[g.k].e} ${esc(ATT[g.k].n)}</b> · ${esc(ATT[g.k].d)}</div>`).join('')}${(t._brew||[]).map(g=>`<div style="color:#8a5a2a"><b>☕ From a Coffee Maker: ${ATT[g.k].e} ${esc(ATT[g.k].n)}${g.lv?' '+GLV[g.lv]:''}</b> · ${esc(ATT[g.k].d)}</div>`).join('')}${t.mods.some(m=>m.k==='coffee')?'<div style="color:#8a5a2a"><b>☕ Shares its gear and perks</b> with every tower in its aura.</div>':''}</div>`)}${sec('gear','🎒 Gear ('+t.gear.length+'/'+slots()+')','<div id="gs"></div>')}`;
+ selEl.innerHTML=`<button class="x" id="selx" title="Close">✕</button><h3>${esc(TW[main(t)].n)}</h3><div class="selhead"><div class="portrait" id="pt"></div><div><div class="selname">${esc(tName(t))} <span style="font:700 12px Fredoka;color:#fff;background:${RANKS[t.rank||0].c};border:2px solid #2b2118;border-radius:99px;padding:1px 8px;vertical-align:middle">${'💎'.repeat(t.rank||0)} ${RANKS[t.rank||0].n}</span></div><div class="stars" style="color:${tc}">${'★'.repeat(Math.min(t.lvl,10))}${t.lvl>10?' +'+(t.lvl-10):''} <span class="sub" style="font:600 12px Inter">Level ${t.lvl}</span></div><div class="sub" style="font-size:12px">💀 ${t.kills} squashed · 💥 ${fmt(t.dealt)} damage</div></div></div><div class="row" id="sb"></div>${sec('stats','📊 Stats',`<div class="bars">${dmg?bar('💥 DMG',dmg<10?dmg.toFixed(1):fmt(dmg),Math.log2(dmg+1)*9,'#ff7a6a,#e0303a'):''}${rate?bar('⚡ SPEED',rate.toFixed(1)+'/s',rate*22,'#ffd23a,#ff9a2a'):''}${rng?bar('🎯 RANGE',rng.toFixed(1),rng*22,'#7ad0ff,#2f7dd1'):''}${pay?bar('🪙 PAY',pay+'/wave',Math.log2(pay+1)*12,'#ffe27a,#ffb02a'):''}${t.mods.some(m=>m.k==='coffee')?bar('☕ BOOST','+'+Math.round(30*(1+.15*(t.lvl-1))*(1+.3*(t.rank||0))*(has('mug')?2:1)*(1+(t.flags.brew||0)))+'%',60,'#c08a5a,#6b4a32'):''}</div>`)}${sec('abil','✨ Abilities & perks',`<div class="mods">${t.tmut?`<div style="color:#1a8a3a"><b>${TMUT[t.tmut][0]} Mutation: ${TMUT[t.tmut][1]}</b> · ${fxDesc(TMUT[t.tmut][2])}</div>`:''}${mods}${syn}${Object.entries((t.abil||[]).reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>{const a=abilName(id);return a?`<div style="color:#1a6aa8"><b>${a[1]} ${esc(a[2])}${n>1?' x'+n:''}</b> · ${esc(a[3])}</div>`:''}).join('')}<div class="sub" style="font-size:11px">Next upgrade pick at level ${(Math.floor(t.lvl/3)+1)*3}${t.lvl>=9?' (MEGA picks!)':''}.</div>${(t.innate||[]).map(g=>`<div style="color:#8a40ff"><b>💎 Perk: ${ATT[g.k].e} ${esc(ATT[g.k].n)}</b> · ${esc(ATT[g.k].d)}</div>`).join('')}${(t._brew||[]).map(g=>`<div style="color:#8a5a2a"><b>☕ From a Coffee Maker: ${ATT[g.k].e} ${esc(ATT[g.k].n)}${g.lv?' '+GLV[g.lv]:''}</b> · ${esc(ATT[g.k].d)}</div>`).join('')}${t.mods.some(m=>m.k==='coffee')?'<div style="color:#8a5a2a"><b>☕ Shares its gear and perks</b> with every tower in its aura.</div>':''}</div>`)}${sec('gear','🎒 Gear ('+t.gear.length+'/'+slots()+')','<div id="gs"></div>')}`;
  selEl.querySelector('#selx').onclick=()=>{G.sel=null;renderSel()};selEl.querySelectorAll('.sec').forEach(d=>d.querySelector('.sech').onclick=()=>{const k=d.dataset.k;SO[k]=SO[k]?0:1;d.classList.toggle('open',!!SO[k]);d.querySelector('.sech b').textContent=SO[k]?'−':'+'});
  selEl.querySelector('#pt').append(icon(main(t)));
  renderGearSlots(t);
@@ -1623,10 +1753,10 @@ const cellAt=e=>{const r=cv.getBoundingClientRect();return {x:Math.floor((e.clie
 const posAt2=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width/TS,y:(e.clientY-r.top)*H/r.height/TS}};
 cv.addEventListener('mousemove',e=>{G.hover=cellAt(e);const p=posAt2(e);G.mouse={x:p.x*TS,y:p.y*TS}});
 cv.addEventListener('mouseleave',()=>G.hover=null);
-cv.addEventListener('click',e=>{{const p=posAt2(e),mx=p.x*TS,my=p.y*TS;if(G.state==='play'&&inR(AUTO_R,mx,my)){G.auto=!G.auto;updBtns();toast(G.auto?'Auto-start ON: waves start by themselves':'Auto-start OFF','#2a8a3a');if(G.auto&&!G.waveOn&&G.wave>0)startWave();return}if(G.state==='play'&&!G.waveOn&&inR(START_R,mx,my)){startWave();return}}const q=cellAt(e),pp=posAt2(e);clickCell(q.x,q.y,pp.x,pp.y)});
+cv.addEventListener('click',e=>{{const p=posAt2(e),mx=p.x*TS,my=p.y*TS;if(tapClick(p))return;if(G.state==='play'&&inR(AUTO_R,mx,my)){G.auto=!G.auto;updBtns();toast(G.auto?'Auto-start ON: waves start by themselves':'Auto-start OFF','#2a8a3a');if(G.auto&&!G.waveOn&&G.wave>0)startWave();return}if(G.state==='play'&&!G.waveOn&&inR(START_R,mx,my)){startWave();return}}const q=cellAt(e),pp=posAt2(e);clickCell(q.x,q.y,pp.x,pp.y)});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();G.placeBox=null;G.moveT=null;G.place=null;G.fuseFrom=null;G.mergeFrom=null;renderShop();renderSel()});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(G.state!=='play')return;const k=e.key;
- if(k===' '){e.preventDefault();startWave()}else if(k==='Delete'||k==='Backspace'||k==='x'||k==='X'){e.preventDefault();armSell()}else if(k>='1'&&k<='7'&&G.state==='play'){usePw(+k-1)}else if(k==='i'||k==='I'){inventory()}else if(k==='Escape'){G.throwG=null;renderBag();G.placeBox=null;G.moveT=null;G.place=null;G.fuseFrom=null;G.mergeFrom=null;G.sel=null;renderShop();renderSel()}else if(/^[1-8]$/.test(k)){const t=ORDER[+k-1];if(G.unlocked.includes(t)){G.place=t;G.sel=null;renderShop();renderSel()}}});
+ if(k===' '){e.preventDefault();startWave()}else if(k==='Delete'||k==='Backspace'||k==='x'||k==='X'){e.preventDefault();armSell()}else if(k>='1'&&k<='7'&&G.state==='play'){usePw(+k-1)}else if((k==='l'||k==='L')&&G.state==='play'){lab()}else if(k==='i'||k==='I'){inventory()}else if(k==='Escape'){G.throwG=null;renderBag();G.placeBox=null;G.moveT=null;G.place=null;G.fuseFrom=null;G.mergeFrom=null;G.sel=null;renderShop();renderSel()}else if(/^[1-8]$/.test(k)){const t=ORDER[+k-1];if(G.unlocked.includes(t)){G.place=t;G.sel=null;renderShop();renderSel()}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 document.getElementById('wave').onclick=startWave;
 document.getElementById('speed').onclick=()=>{G.speed=G.speed>=4?1:G.speed+1;updBtns()};
@@ -1635,7 +1765,7 @@ document.getElementById('speed').onclick=()=>{G.speed=G.speed>=4?1:G.speed+1;upd
 cv.addEventListener('mouseleave',()=>{G.mouse=null;G.hover=null});
 document.getElementById('helpb').onclick=()=>{if(G.state==='play')helpOv()};document.getElementById('rstb').onclick=()=>{if(G.state==='play')restartOv()};
 document.getElementById('auto').onclick=()=>{G.auto=!G.auto;updBtns();if(G.auto&&!G.waveOn&&G.state==='play'&&G.wave>0)startWave()};
-document.getElementById('invb').onclick=()=>{if(G.state==='play')inventory()};document.getElementById('wsb').onclick=()=>workshop();document.getElementById('shopb').onclick=()=>{if(G.state==='play')shop()};document.getElementById('casb').onclick=()=>{if(G.state==='play')casino()};
+document.getElementById('invb').onclick=()=>{if(G.state==='play')inventory()};document.getElementById('wsb').onclick=()=>workshop();document.getElementById('labb').onclick=()=>lab();document.getElementById('fingb').onclick=()=>{const c=fingCost();if(G.coins<c){toast('Finger upgrade costs '+c+' coins','#e0483e');return}G.coins-=c;G.fLv=(G.fLv||0)+1;toast('👆 Finger Lv '+G.fLv+'! Bonks hit harder and basket taps pay more.','#2a8a3a');updBtns()};document.getElementById('shopb').onclick=()=>{if(G.state==='play')shop()};document.getElementById('casb').onclick=()=>{if(G.state==='play')casino()};
 let last=performance.now(),uiT=0;
 let bgLast=0;setInterval(()=>{if(!document.hidden){bgLast=0;return}const now=performance.now();if(!bgLast){bgLast=now;return}let el=Math.min(120,(now-bgLast)/1000);bgLast=now;while(el>0&&G.state==='play'){const d=Math.min(1/30,el);el-=d;for(let i=0;i<G.speed;i++)update(d)}},500);
 function frame(t){const dt=Math.min(1/30,(t-last)/1000);last=t;G.shownCoins+=(G.coins-G.shownCoins)*Math.min(1,dt*8);if(Math.abs(G.coins-G.shownCoins)<1)G.shownCoins=G.coins;if(G.state==='play'){for(let i=0;i<G.speed;i++)update(dt)}render();if((uiT-=dt)<=0){uiT=.25;updBtns();mergeScan();if(G.sel&&G.state==='play')refreshSelCost()}requestAnimationFrame(frame)}
