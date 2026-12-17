@@ -265,6 +265,7 @@ body.big header{display:none}@media (min-width:1101px){body.big .game{grid-templ
 #wsb{margin-left:4px}
 .mlist{margin:8px 0;padding:8px;border:3px dashed #a060ff;border-radius:12px;background:#f6efff;display:flex;flex-direction:column;gap:6px;animation:pop .25s}.mlh{font:700 13px Fredoka,sans-serif;color:#5a2a9a!important}
 .mpick{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 8px;border:3px solid;border-radius:12px;background:#fff;color:#2b2118!important;cursor:pointer}.mpick:hover{background:#fff6d8;transform:translateX(3px)}.mpick canvas{width:36px;height:36px}.mpick span{display:flex;flex-direction:column}.mpick b{font:700 13px Fredoka,sans-serif;color:#2b2118!important}.mpick small{font:600 11px Inter,sans-serif;color:#6b5a4a!important}
+#sel button.warn{background:#ff4a5a!important;color:#fff!important;animation:pwg .6s infinite}
 </style><script src="/nav.js" defer></script>
 </head><body>
 <header><h1>Crumb <span>Patrol</span></h1><p>Googly-eyed household gadgets defend the backyard picnic. A tower defense roguelike prototype.</p></header>
@@ -738,6 +739,9 @@ function tDmg(t,m){let d=(has('anvil')?1.35:1)*(has('hotsauce')?1.6:1)*TW[m.k].d
  if(has('lava'))d*=1+.12*lavaTypes();if(has('compost'))d*=1+G.compost;if(G.eight==='dmg')d*=1.5;return d}
 function cost(k){return Math.round(TW[k].cost*(has('coupon')?.8:1))}
 function upCost(t){return Math.round(TW[main(t)].cost*.75*t.lvl*(1+.25*(t.mods.length-1))*(has('coupon')?.8:1))}
+function sellT(t,el){if(el)popFx(el,['🪙','💰'],10);const v=sellVal(t);G.coins+=v;for(const g of t.gear)stash(g);G.towers=G.towers.filter(x=>x!==t);G.sellArm=null;burstAt(t.x,t.y,16,['#ffd23a','#fff']);G.words.push({x:t.x,y:t.y-.5,t:.9,max:.9,txt:'SOLD +'+v+' 🪙',col:'#ffd23a',sz:22,rot:0});if(G.sel===t)G.sel=null;renderSel();renderBag();updBtns()}
+function armSell(){const t=G.sel;if(!t||G.state!=='play')return;if(G.sellArm===t&&G.time-G.sellArmT<2.5)return sellT(t);G.sellArm=t;G.sellArmT=G.time;toast('Press Delete again to sell your '+tName(t)+' for '+sellVal(t)+' coins','#e0483e');renderSel()}
+function moveCost(t){return Math.max(5,Math.round((t.spent||0)*.2))}
 function sellVal(t){return has('mirror')?0:Math.round(t.spent*.7)}
 
 /* ---------- combat ---------- */
@@ -1249,7 +1253,7 @@ function renderSel(){
  up.onclick=()=>{if(G.coins<uc)return;G.coins-=uc;t.spent+=uc;t.lvl++;t.born=G.time;if(t.lvl===3||t.lvl===6||t.lvl===9)setTimeout(()=>perkPick(t),350);burstAt(t.x,t.y,22,['#ffd23a','#fff','#7ad0ff','#ff9ec0']);G.fx.push({x:t.x,y:t.y,t:.5,max:.5,ring:1.2,col:'#ffd23a'});G.words.push({x:t.x,y:t.y-.5,t:.9,max:.9,txt:'LEVEL UP!',col:'#ffd23a',sz:26,rot:rnd(-.15,.15)});popFx(up,['⭐','✨','💥','⬆️'],18);renderSel();selEl.classList.remove('flash');void selEl.offsetWidth;selEl.classList.add('flash');updBtns()};
  const fu=document.createElement('button');fu.textContent='🔗 Fuse';fu.title='Fuse with another tower';fu.disabled=G.towers.length<2;fu.onclick=()=>{G.fuseFrom=t;G.place=null;renderShop()};
  const iv=document.createElement('button');iv.textContent='🎒 Gear';iv.onclick=()=>{invSel=t;inventory()};
- const se=document.createElement('button');se.textContent=`💰 Sell ${sellVal(t)}`;se.onclick=()=>{popFx(se,['🪙','💰'],10);G.coins+=sellVal(t);G.towers=G.towers.filter(x=>x!==t);G.sel=null;renderSel();updBtns()};
+ const se=document.createElement('button');se.textContent=`💰 Sell ${sellVal(t)}`;se.title='Sell (Delete key, press twice)';if(G.sellArm===t&&G.time-G.sellArmT<2.5){se.textContent='⚠️ Sure? Click again';se.className='warn'}se.onclick=()=>{if(G.sellArm===t&&G.time-G.sellArmT<2.5)return sellT(t,se);G.sellArm=t;G.sellArmT=G.time;se.textContent='⚠️ Sure? Click again';se.className='warn'};
  const partners=G.towers.filter(o=>canMerge(t,o)).length,nr=(t.rank||0)+1;
  const mg=document.createElement('button');mg.className='go';mg.style.background=`linear-gradient(${nr<5?RANKS[nr].c:'#ff3fd0'},#5a2a9a)`;mg.innerHTML=nr<5?`💎 Merge → ${RANKS[nr].n}`:'💎 Max rarity';mg.title=nr<5?'Merge with another '+RANKS[t.rank||0].n+' '+TW[main(t)].n+' to make it '+RANKS[nr].n+': +60% damage, bonus range and speed, and a random new perk.':'';
  mg.disabled=nr>=5||!partners;if(nr<5&&!partners)mg.innerHTML+=`<small style="display:block;font:600 11px Inter">needs another ${RANKS[t.rank||0].n} ${esc(TW[main(t)].n)}</small>`;
@@ -1259,7 +1263,7 @@ function renderSel(){
   ps.forEach(o=>{const b=document.createElement('button');b.className='mpick';b.style.borderColor=RANKS[(t.rank||0)+1].c;b.append(icon(main(o)));const tx=document.createElement('span');tx.innerHTML=`<b>${esc(tName(o))}</b><small>Lv ${o.lvl} · ${o.gear.length} gear${(o.abil||[]).length?' · '+o.abil.length+' upgrades':''} · ${o.kills} squashed</small>`;b.append(tx);
    b.onmouseenter=()=>G.mHover=o;b.onmouseleave=()=>G.mHover=null;b.onclick=()=>{G.mHover=null;if(canMerge(t,o))mergeT(t,o);G.mergeFrom=null;renderShop()};ml.append(b)});
   sb.after(ml)};
- const mv=document.createElement('button');mv.textContent='✋ Move';mv.title=G.waveOn?'You can move towers between waves':'Move this tower for free';mv.disabled=G.waveOn;mv.onclick=()=>{G.moveT=t;G.sel=null;G.place=null;G.placeBox=null;renderSel();toast('Click an empty spot to move your '+tName(t)+'. Esc cancels.','#2f7dd1')};
+ const mv=document.createElement('button');mv.textContent='✋ Move · 🪙 '+moveCost(t);mv.title=G.waveOn?'You can move towers between waves':'Move this tower for '+moveCost(t)+' coins (20% of what you spent on it)';mv.disabled=G.waveOn||G.coins<moveCost(t);mv.onclick=()=>{G.moveT=t;G.sel=null;G.place=null;G.placeBox=null;renderSel();toast('Click an empty spot to move your '+tName(t)+' for '+moveCost(t)+' coins. Esc cancels.','#2f7dd1')};
  const tn=document.createElement('button');tn.textContent='↻ Turn';tn.title='Rotate where this tower faces';tn.onclick=()=>{t.face=((t.face||0)+Math.PI/4)%TAU;t.ang=t.face;popFx(tn,['↻','💨'],6)};
  sb.append(up,mg,fu,mv);if(isFace(t))sb.append(tn);sb.append(iv,se);
 }
@@ -1308,7 +1312,7 @@ function clickCell(x,y,fx,fy){
  if(G.mergeFrom){if(canMerge(G.mergeFrom,t))mergeT(G.mergeFrom,t);else G.mergeFrom=null;return}
  if(G.fuseFrom){if(t&&t!==G.fuseFrom)fuse(G.fuseFrom,t);else G.fuseFrom=null;return}
  if(G.placeBox){const bt=G.placeBox;if(canPlace(x,y)){bt.gx=x;bt.gy=y;bt.x=x+.5;bt.y=y+.5;bt.face=null;bt.born=G.time;G.box=G.box.filter(z=>z!==bt);G.towers.push(bt);burstAt(bt.x,bt.y,14,['#fff','#ffd23a',RANKS[bt.rank||0].c]);G.fx.push({x:bt.x,y:bt.y,t:.4,max:.4,ring:.8,col:'#fff'});G.placeBox=G.box[0]||null;renderShop();renderSel()}else if(!t){toast('Can\'t place there','#e0483e')}return}
- if(G.moveT){const mt=G.moveT;if(canPlace(x,y)){mt.gx=x;mt.gy=y;mt.x=x+.5;mt.y=y+.5;mt.face=null;mt.born=G.time;G.moveT=null;burstAt(mt.x,mt.y,12,['#fff','#7ad0ff']);G.fx.push({x:mt.x,y:mt.y,t:.4,max:.4,ring:.8,col:'#7ad0ff'});G.sel=mt;renderSel()}else{G.moveT=null;toast('Move cancelled','#7a6a58')}return}
+ if(G.moveT){const mt=G.moveT;if(canPlace(x,y)){const mc=moveCost(mt);if(G.coins<mc){toast('Moving costs '+mc+' coins. Not enough!','#e0483e');return}G.coins-=mc;G.words.push({x:x+.5,y:y,t:.9,max:.9,txt:'-'+mc+' 🪙',col:'#ffd23a',sz:20,rot:0});mt.gx=x;mt.gy=y;mt.x=x+.5;mt.y=y+.5;mt.face=null;mt.born=G.time;G.moveT=null;burstAt(mt.x,mt.y,12,['#fff','#7ad0ff']);G.fx.push({x:mt.x,y:mt.y,t:.4,max:.4,ring:.8,col:'#7ad0ff'});G.sel=mt;renderSel()}else{G.moveT=null;toast('Move cancelled','#7a6a58')}return}
  if(G.place){if(canPlace(x,y)){const c=cost(G.place);if(G.coins<c){toast('Not enough coins','#e0483e');return}G.coins-=c;const nt=newTower(G.place,x,y);nt.spent=c;if(G.rareFirst){G.rareFirst=0;nt.rank=1;nt.innate=[{k:pick(['tape','battery','googly','pepper','ice']),n:0}]}if(G.freeLv>0){G.freeLv--;nt.lvl++}if(has('gspatula'))nt.lvl++;{const ai=G.bag.findIndex(g=>g.auto);if(ai>=0){const g=G.bag.splice(ai,1)[0];delete g.auto;nt.gear.push(g);renderBag()}}if(has('candle')){const gk=rollGear(1);nt.gear.push({k:gk,n:0});G.words.push({x:nt.x,y:nt.y-.6,t:.9,max:.9,txt:'🕯️ +'+ATT[gk].n,col:'#ffd23a',sz:18,rot:0})}G.towers.push(nt);burstAt(nt.x,nt.y,10,['#fff','#ffd23a']);G.fx.push({x:nt.x,y:nt.y,t:.4,max:.4,ring:.8,col:'#fff'});if(!keys.shift){G.place=null;renderShop()}else{G.multiBuy=1;if(G.coins<cost(G.place))toast('Out of coins for another '+TW[G.place].n,'#e0483e')}updBtns();renderSel()}return}
  G.sel=t||null;renderSel();
 }
@@ -1580,7 +1584,7 @@ cv.addEventListener('mouseleave',()=>G.hover=null);
 cv.addEventListener('click',e=>{{const p=posAt2(e),mx=p.x*TS,my=p.y*TS;if(G.state==='play'&&inR(AUTO_R,mx,my)){G.auto=!G.auto;updBtns();toast(G.auto?'Auto-start ON: waves start by themselves':'Auto-start OFF','#2a8a3a');if(G.auto&&!G.waveOn&&G.wave>0)startWave();return}if(G.state==='play'&&!G.waveOn&&inR(START_R,mx,my)){startWave();return}}const q=cellAt(e),pp=posAt2(e);clickCell(q.x,q.y,pp.x,pp.y)});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();G.placeBox=null;G.moveT=null;G.place=null;G.fuseFrom=null;G.mergeFrom=null;renderShop();renderSel()});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(G.state!=='play')return;const k=e.key;
- if(k===' '){e.preventDefault();startWave()}else if(k>='1'&&k<='7'&&G.state==='play'){usePw(+k-1)}else if(k==='i'||k==='I'){inventory()}else if(k==='Escape'){G.throwG=null;renderBag();G.placeBox=null;G.moveT=null;G.place=null;G.fuseFrom=null;G.mergeFrom=null;G.sel=null;renderShop();renderSel()}else if(/^[1-8]$/.test(k)){const t=ORDER[+k-1];if(G.unlocked.includes(t)){G.place=t;G.sel=null;renderShop();renderSel()}}});
+ if(k===' '){e.preventDefault();startWave()}else if(k==='Delete'||k==='Backspace'||k==='x'||k==='X'){e.preventDefault();armSell()}else if(k>='1'&&k<='7'&&G.state==='play'){usePw(+k-1)}else if(k==='i'||k==='I'){inventory()}else if(k==='Escape'){G.throwG=null;renderBag();G.placeBox=null;G.moveT=null;G.place=null;G.fuseFrom=null;G.mergeFrom=null;G.sel=null;renderShop();renderSel()}else if(/^[1-8]$/.test(k)){const t=ORDER[+k-1];if(G.unlocked.includes(t)){G.place=t;G.sel=null;renderShop();renderSel()}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 document.getElementById('wave').onclick=startWave;
 document.getElementById('speed').onclick=()=>{G.speed=G.speed>=4?1:G.speed+1;updBtns()};
