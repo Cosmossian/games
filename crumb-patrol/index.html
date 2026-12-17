@@ -356,11 +356,14 @@ const ABIL={
  micro:[['popcorn','🍿','Popcorn Mode','Every DING also pops bugs next to the target',{pop:1}]],
  whisk:[['beat','🥚','Egg Beater','Every whack stuns bugs briefly',{stun:1}]]};
 const ABGEN=[['pow','💥','Power Up','+50% damage',{dmgMul:.5}],['spd','⚡','Overclock','+35% attack speed',{selfRate:.35}],['rng','📏','Extend','+30% range',{rangeMul:.3}]];
-const ABSTACK={dmgMul:1,selfRate:1,rangeMul:1,cone:1,splash:1,push:1,multi:1,chain:1,brew:1,latte:1,refill:1,inc:1,bond:1,crumb:1,expose:1};
-function abilPool(t){const out=[];for(const m of t.mods){const L=(ABIL[m.k]||[]).slice();if(TW[m.k].dmg&&L.length<4)L.push(...ABGEN);for(const a of L)if(!out.some(o=>o[0]===a[0]))out.push(a)}
- return out.filter(a=>Object.keys(a[4]).some(k=>ABSTACK[k])||!(t.abil||[]).includes(a[0]))}
-function giveAbil(t,a){t.abil=[...(t.abil||[]),a[0]];for(const [k,v] of Object.entries(a[4]))t.flags[k]=(t.flags[k]||0)+v}
-function abilName(id){for(const L of [...Object.values(ABIL),ABGEN])for(const a of L)if(a[0]===id)return a;return null}
+const ABSTACK={crit:1,dmgMul:1,selfRate:1,rangeMul:1,cone:1,splash:1,push:1,multi:1,chain:1,brew:1,latte:1,refill:1,inc:1,bond:1,crumb:1,expose:1};
+const ABX=[['crit','🎯','Critical Hits','20% chance to deal 4x damage',{crit:1}],['kaboom','💥','Kaboom Kills','Bugs it squashes explode, hurting bugs nearby',{boomKill:1}],['overdrive','🚀','Overdrive','+100% damage',{dmgMul:1}],['hyper','⚡','Hyperspeed','+75% attack speed',{selfRate:.75}]];
+function megaM(t){return t.lvl>=12?1+Math.floor((t.lvl-9)/3)*.5:1}
+function megaA(t,a){const m=megaM(t);if(m===1)return a;const f={};for(const [k,v] of Object.entries(a[4]))f[k]=ABSTACK[k]?+(v*m).toFixed(3):v;const st=Object.keys(a[4]).some(k=>ABSTACK[k]);if(!st)return a;return [a[0],a[1],'MEGA '+a[2],a[3]+' (x'+m+' power!)',f,1]}
+function abilPool(t){const out=[];if(t.lvl>=12&&t.mods.some(m=>TW[m.k].dmg))for(const a of ABX)out.push(a);for(const m of t.mods){const L=(ABIL[m.k]||[]).slice();if(TW[m.k].dmg&&L.length<4)L.push(...ABGEN);for(const a of L)if(!out.some(o=>o[0]===a[0]))out.push(a)}
+ return out.filter(a=>Object.keys(a[4]).some(k=>ABSTACK[k])||!(t.abil||[]).includes(a[0])).map(a=>megaA(t,a))}
+function giveAbil(t,a){t.abil=[...(t.abil||[]),a[0]];if(a[5])(t.megaF=t.megaF||[]).push(a[0]);for(const [k,v] of Object.entries(a[4]))t.flags[k]=(t.flags[k]||0)+v}
+function abilName(id){for(const L of [...Object.values(ABIL),ABGEN,ABX])for(const a of L)if(a[0]===id)return a;return null}
 function latteB(t){let b=0;for(const o of G.towers){if(o===t||!o.flags.latte)continue;const m=o.mods.find(m=>m.k==='coffee');if(m&&Math.hypot(o.x-t.x,o.y-t.y)<=tRange(o,m)+.01)b+=o.flags.latte}return b}
 function piggyPay(t){const m=t.mods.find(m=>m.k==='piggy');if(!m)return 0;return Math.round(8*m.p*Math.pow(1.6,t.lvl-1)*(1+.5*(t.rank||0))*(has('hamster')?3:1)*(1+(t.flags.inc||0)))}
 const SYN={
@@ -635,6 +638,9 @@ const WX={
 function rollWx(w){if(G.spice&&spice('wild')&&w>=2)return pick(Object.keys(WX).filter(k=>k!=='sun'));if(w<3||Math.random()<.4)return 'sun';return pick(Object.keys(WX).filter(k=>k!=='sun'))}
 const wx=()=>G.waveOn?G.wx:'sun';
 function wxSpd(b){const w=wx();return w==='rain'?.85:w==='heat'?1.25:w==='wind'&&BUG[b.k].fly?1.4:1}
+function powerScore(){let p=0;for(const t of G.towers.concat(G.box||[]))p+=(t.lvl-1)+3*(t.rank||0)+(t.abil||[]).length*1.5;return p}
+function insanity(){return Math.max(0,Math.floor((powerScore()-G.wave*.6)/8))}
+function insCheck(){const I=insanity();if(I>(G.insMax||0)){G.insMax=I;G.banner={text:'🤪 INSANITY '+I+'!',sub:'Your towers are getting crazy, so the bugs are too: +'+Math.round(I*12)+'% HP, faster, more elites, more coins',t:2.2,max:2.2};G.punch=1.2;G.flash=.3}}
 function hpMul(w){return Math.pow(1.105,w-1)*(1+.015*w)}
 function buildWave(w){
  const q=[];
@@ -647,7 +653,7 @@ function buildWave(w){
  if(w>=2&&Math.random()<(G.wx==='moon'?.7:.33)){const rk=pick(Object.keys(RARE));q.splice(ri(Math.floor(q.length*.2),q.length),0,{k:RARE[rk].base,t:.6,rare:rk})}
  return q;
 }
-function startWave(){
+function startWave(){insCheck();
  if(G.waveOn||G.state!=='play')return;if(G.box&&G.box.length&&!G.boxWarned){G.boxWarned=1;toast('📦 You still have '+G.box.length+' packed tower'+(G.box.length>1?'s':'')+'! Press Start again to go anyway.','#e0483e');return}G.boxWarned=0;G.snap=takeSnap();G.wave++;G.waveOn=true;G.wx=G.nextWx||'sun';G.zapT=1.5;G.queue=buildWave(G.wave);G.spawnT=.5;G.lostThisWave=0;G.bubbleLeft=has('bubble')?3:0;G.globeT=12;G.eight=has('eight')?pick(['gold','dmg','rate','slow']):null;
  G.banner=G.wave%10===0?{text:'QUEEN ANT!',sub:'Wave '+G.wave+': she spawns ants as she walks',t:2.2,max:2.2,boss:1}:{text:'WAVE '+G.wave,sub:G.wave===1?'Here they come!':'',t:1.5,max:1.5};
  if(G.wx!=='sun')G.banner.sub=(G.banner.sub?G.banner.sub+'  ':'')+WX[G.wx].e+' '+WX[G.wx].n+'!';
@@ -655,7 +661,7 @@ function startWave(){
  updBtns();
 }
 function spawn(k,d=0,el,p){if(p===undefined)p=ri(0,paths.length-1);
- const b=BUG[k],m=hpMul(G.wave)*stageMul()*(wx()==='storm'?1.25:1)*(spice('tough')?1.35:1)*(G.evHp||1)*(1+.2*(G.heat||0));G.bugs.push({k,d,hp:b.hp*m*(el?3:1),maxHp:b.hp*m*(el?3:1),spd:b.spd,r:b.r,soak:0,burn:0,burnT:0,stun:0,heat:0,t:Math.random()*5,resist:G.resist.slice(),x:0,y:0,a:0,el,spawnT:0,p,emg:d?0:.45});if(spice('zoom'))G.bugs[G.bugs.length-1].spd*=1.18;if(has('hotsauce'))G.bugs[G.bugs.length-1].spd*=1.2;if(!d)holePop(p,el||BUG[k].boss);if(has('freezer')&&!BUG[k].slimy)G.bugs[G.bugs.length-1].soak=2.5;
+ const b=BUG[k],m=hpMul(G.wave)*stageMul()*(wx()==='storm'?1.25:1)*(spice('tough')?1.35:1)*(G.evHp||1)*(1+.2*(G.heat||0))*(1+.12*(G.insMax||0));G.bugs.push({k,d,hp:b.hp*m*(el?3:1),maxHp:b.hp*m*(el?3:1),spd:b.spd,r:b.r,soak:0,burn:0,burnT:0,stun:0,heat:0,t:Math.random()*5,resist:G.resist.slice(),x:0,y:0,a:0,el,spawnT:0,p,emg:d?0:.45});if(spice('zoom'))G.bugs[G.bugs.length-1].spd*=1.18;if(G.insMax)G.bugs[G.bugs.length-1].spd*=Math.min(1.5,1+.025*G.insMax);if(has('hotsauce'))G.bugs[G.bugs.length-1].spd*=1.2;if(!d)holePop(p,el||BUG[k].boss);if(has('freezer')&&!BUG[k].slimy)G.bugs[G.bugs.length-1].soak=2.5;
 }
 function spawnRare(rk){const R2=RARE[rk];spawn(R2.base,0,false);const b=G.bugs[G.bugs.length-1];b.rare=rk;b.hp=b.maxHp=b.maxHp*R2.hp;b.spd=R2.spd;
  G.banner={text:'RARE BUG! '+R2.e,sub:R2.n+' drops '+R2.d.toLowerCase()+'. Squash it before it escapes!',t:2.2,max:2.2};toast(R2.e+' A '+R2.n+' appeared!',R2.col==='#ffd23a'?'#b07a1a':'#a060ff')}
@@ -746,7 +752,7 @@ function sellVal(t){return has('mirror')?0:Math.round(t.spent*.7)}
 
 /* ---------- combat ---------- */
 function hurt(b,d,type,t,o={}){
- if(b.dead)return;
+ if(b.dead)return;if(t&&t.flags.crit&&Math.random()<Math.min(.8,.2*t.flags.crit)){d*=4;if(G.words.length<30&&Math.random()<.3)G.words.push({x:b.x,y:b.y-.5,t:.6,max:.6,txt:'CRIT!',col:'#ff4a5a',sz:20,rot:rnd(-.2,.2)})}
  const gr=t&&allG(t).length&&!o.noAtt;
  if(gr&&gN(t,'gum')&&!o.beam&&Math.random()<.2*gN(t,'gum')){if(G.words.length<30&&Math.random()<.5)G.words.push({x:b.x,y:b.y-.3,t:.5,max:.5,txt:'STUCK!',col:'#ff9ec0',sz:16,rot:rnd(-.2,.2)});return}
  const cc=(has('penny')?.1:0)+((t&&t.flags.crit)||0)+(gr?.15*gN(t,'clover'):0);
@@ -798,8 +804,9 @@ function drawLoot(c){if(!G.loot)return;c.save();c.textAlign='center';c.textBasel
   if(L.k!=='coin'&&Math.random()<.04&&G.fx.length<600)G.fx.push({x:L.x+rnd(-.3,.3),y:L.y-.3,vx:0,vy:-1,t:.5,max:.5,glow:1,col:E[2],sz:4})}
  c.restore()}
 function kill(b,t){
+ if(t&&t.flags.boomKill&&(G._boomD||0)<3){G._boomD=(G._boomD||0)+1;splash(b.x,b.y,1.1,b.maxHp*.3*t.flags.boomKill,'heat',null,{noAtt:1});burstAt(b.x,b.y,10,['#ff9a2a','#ffd23a']);G._boomD--}
  {const B0=BUG[b.k],n=B0.boss?5:b.rare?2:(b.el&&Math.random()<.5)||Math.random()<.07?1:0;for(let i=0;i<n;i++)spawnLoot(b.x,b.y,B0.boss&&i===0?'gem':null)}
- G.kills++;const B=BUG[b.k];let g=B.gold+(has('jam')?1:0)+(has('goldtooth')?3:0)+(t&&t.flags.cash?1:0)+(t?2*gN(t,'cap')+3*gN(t,'crown')+gN(t,'fmag'):0);if(b.el)g*=3;if(has('clown'))g*=2;if(G.eight==='gold')g*=2;if(wx()==='fog')g=Math.round(g*1.5);if(wx()==='pollen')g+=1;G.coins+=g;
+ G.kills++;const B=BUG[b.k];let g=B.gold+(has('jam')?1:0)+(has('goldtooth')?3:0)+(t&&t.flags.cash?1:0)+(t?2*gN(t,'cap')+3*gN(t,'crown')+gN(t,'fmag'):0);if(b.el)g*=3;if(has('clown'))g*=2;if(G.eight==='gold')g*=2;if(wx()==='fog')g=Math.round(g*1.5);if(wx()==='pollen')g+=1;if(G.insMax)g=Math.round(g*(1+.06*G.insMax));G.coins+=g;
  if(has('compost'))G.compost+=.0015;
  if(has('pinata')&&++G.pinN%50===0){const pc=40+G.wave*3;G.coins+=pc;dropGear(b.x,b.y,null,1);burstAt(b.x,b.y,30,['#ff4a5a','#ffd23a','#2f9df1','#9ae06a']);G.words.push({x:b.x,y:b.y-.5,t:1.1,max:1.1,txt:'🪅 PIÑATA! +'+pc,col:'#ff9ec0',sz:30,rot:rnd(-.1,.1)})}
  if(b.rare)rareLoot(b);
@@ -863,7 +870,7 @@ function update(dt){if(G.slowmo>0){G.slowmo-=dt;dt*=.3}G.punch=Math.max(0,(G.pun
  G.time+=dt;G.honk=Math.max(0,G.honk-dt);if(G.waveOn&&G.pw)for(const P of G.pw)P.cd=Math.max(0,P.cd-dt);for(const d of G.drops)d.t+=dt;stepDrops(dt);stepLoot(dt);
  if(G.waveOn&&G.wx==='storm'&&(G.zapT-=dt)<=0){G.zapT=1.5;const live=G.bugs.filter(b=>!b.dead&&b.spawnT<=0);if(live.length){const b=pick(live);G.fx.push({x:b.x,y:b.y,t:.3,max:.3,bolt:1,seed:Math.random()});G.flash=Math.max(G.flash,.25);G.fx.push({x:b.x,y:b.y,t:.35,max:.35,ring:.9,col:'#fff3a0'});if(G.words.length<30)G.words.push({x:b.x,y:b.y-.5,t:.7,max:.7,txt:'ZAP!',col:'#fff3a0',sz:28,rot:rnd(-.2,.2)});hurt(b,b.maxHp*(BUG[b.k].boss?.04:.35),'shock',null)}}
  if(G.waveOn&&has('globe')&&(G.globeT-=dt)<=0){G.globeT=12;let n=0;for(const b of G.bugs)if(!b.dead){b.stun=Math.max(b.stun,BUG[b.k].boss?.5:1.5);n++}if(n){G.flash=.35;G.words.push({x:COLS/2,y:ROWS/2-1,t:1,max:1,txt:'BLIZZARD!',col:'#c8f0ff',sz:50,rot:-.05})}}
- if(G.waveOn){G.spawnT-=dt;while(G.queue.length&&G.spawnT<=0){const q=G.queue.shift();if(q.rare){spawnRare(q.rare);G.spawnT+=q.t;continue}spawn(q.k,0,(G.wave>=8&&Math.random()<.03*(G.wave/8))||(wx()==='moon'&&!BUG[q.k].boss&&Math.random()<.22));G.spawnT+=q.t}}
+ if(G.waveOn){G.spawnT-=dt;while(G.queue.length&&G.spawnT<=0){const q=G.queue.shift();if(q.rare){spawnRare(q.rare);G.spawnT+=q.t;continue}spawn(q.k,0,(G.wave>=8&&Math.random()<.03*(G.wave/8)+.015*(G.insMax||0))||(wx()==='moon'&&!BUG[q.k].boss&&Math.random()<.22));G.spawnT+=q.t}}
  for(const b of G.bugs){if(b.dead)continue;b.t+=dt;if(b.emg>0)b.emg-=dt;b.flash-=dt;
   if(b.burnT>0){b.burnT-=dt;b.tick=(b.tick||0)-dt;if(b.tick<=0){b.tick=.25;hurt(b,b.burn*.25,'heat',null,{quiet:1})}if(b.dead)continue}
   b.soak-=dt;b.stun-=dt;b.lit=(b.lit||0)-dt;b.litD=(b.litD||0)-dt;b.icy=(b.icy||0)-dt;let sp=(b.lit>0?(b.litD>0?.6:.75):1)*b.spd*(b.soak>0?(b.icy>0?.35:.6):1)*(b.stun>0?0:1)*(has('clown')?1.25:1)*(G.eight==='slow'?.75:1)*(G.lootSlow>0?.5:1)*wxSpd(b);b.d+=sp*dt;const q=posAt(b.d,b.p);b.x=q.x;b.y=q.y;b.a=q.a;
@@ -1233,13 +1240,13 @@ document.addEventListener('mouseout',e=>{if(!e.relatedTarget||!(e.relatedTarget.
 document.addEventListener('mousedown',hideTip);
 let hudSig='';
 function renderHud(){const el=document.getElementById('hud');if(!el||!G.combo)return;const S=stageInfo(G.stage||0),k=G.waveOn?G.wx:G.nextWx,hp=clamp(G.crumbs/(G.maxCrumbs||30),0,1);
- const sig=[G.crumbs,Math.round(G.shownCoins??G.coins),G.wave,G.stage,k,G.waveOn,G.resist.join(),G.fever>0?1:0,G.heat||0,paths.length].join('|');if(sig===hudSig)return;const old=hudSig.split('|');hudSig=sig;
+ const sig=[G.crumbs,Math.round(G.shownCoins??G.coins),G.wave,G.stage,k,G.waveOn,G.resist.join(),G.fever>0?1:0,G.heat||0,paths.length,G.insMax||0].join('|');if(sig===hudSig)return;const old=hudSig.split('|');hudSig=sig;
  el.innerHTML=`<div class="hp crumbs${old[0]&&+old[0]>G.crumbs?' hit':''}"><i>🍪</i><span><b>${G.crumbs}</b><em><u style="width:${hp*100}%;background:${hp>.5?'#7ad040':hp>.25?'#ffd23a':'#ff4a5a'}"></u></em></span></div>
  <div class="hp coins${old[1]&&+old[1]<Math.round(G.shownCoins??G.coins)?' up':''}"><i>🪙</i><b>${fmt(G.shownCoins??G.coins)}</b></div>
  <div class="hp wave"><i>🌊</i><b>Wave ${G.wave}</b></div>
  <div class="hp stg"><i>${S.e}</i><b>${esc(S.n)}</b><small>· ${paths.length} hole${paths.length>1?'s':''}</small></div>
  <div class="hp wx"><i>${WX[k].e}</i><b>${G.waveOn?'':'Next: '}${esc(WX[k].n)}</b></div>
- ${G.resist.length?`<div class="hp res"><i>🛡️</i><b>Resist: ${esc(G.resist.join(', '))}</b></div>`:''}${G.heat?`<div class="hp heatp"><i>🔥</i><b>Heat ${G.heat}</b></div>`:''}${G.fever>0?'<div class="hp fev"><i>🔥</i><b>FEVER!</b></div>':''}`}
+ ${G.resist.length?`<div class="hp res"><i>🛡️</i><b>Resist: ${esc(G.resist.join(', '))}</b></div>`:''}${G.heat?`<div class="hp heatp"><i>🔥</i><b>Heat ${G.heat}</b></div>`:''}${G.insMax?`<div class="hp heatp" title="Insanity: bugs scale with how strong your towers are. +${G.insMax*12}% bug HP."><i>🤪</i><b>Insanity ${G.insMax}</b></div>`:''}${G.fever>0?'<div class="hp fev"><i>🔥</i><b>FEVER!</b></div>':''}`}
 setInterval(renderHud,80);
 function renderShop(){
  shopEl.innerHTML='';
@@ -1267,13 +1274,13 @@ function renderSel(){
  const dmg=TW[mk.k].dmg?tDmg(t,mk):0,rate=TW[mk.k].rate?tRate(t,mk):0,rng=tRange(t,mk),pay=piggyPay(t);
  const bar=(lbl,v,w,col)=>`<span>${lbl}</span><div class="bar2"><i style="width:${clamp(w,4,100)}%;background:linear-gradient(90deg,${col})"></i></div><span>${v}</span>`;
  const tc=t.lvl>=5?'#ff3fd0':['#c98a4a','#c98a4a','#9aa8b8','#ffb02a'][Math.min(3,t.lvl-1)];
- selEl.innerHTML=`<button class="x" id="selx" title="Close">✕</button><h3>${esc(TW[main(t)].n)}</h3><div class="selhead"><div class="portrait" id="pt"></div><div><div class="selname">${esc(tName(t))} <span style="font:700 12px Fredoka;color:#fff;background:${RANKS[t.rank||0].c};border:2px solid #2b2118;border-radius:99px;padding:1px 8px;vertical-align:middle">${'💎'.repeat(t.rank||0)} ${RANKS[t.rank||0].n}</span></div><div class="stars" style="color:${tc}">${'★'.repeat(Math.min(t.lvl,10))}${t.lvl>10?' +'+(t.lvl-10):''} <span class="sub" style="font:600 12px Inter">Level ${t.lvl}</span></div><div class="sub" style="font-size:12px">💀 ${t.kills} squashed · 💥 ${fmt(t.dealt)} damage</div></div></div><div class="row" id="sb"></div>${sec('stats','📊 Stats',`<div class="bars">${dmg?bar('💥 DMG',dmg<10?dmg.toFixed(1):fmt(dmg),Math.log2(dmg+1)*9,'#ff7a6a,#e0303a'):''}${rate?bar('⚡ SPEED',rate.toFixed(1)+'/s',rate*22,'#ffd23a,#ff9a2a'):''}${rng?bar('🎯 RANGE',rng.toFixed(1),rng*22,'#7ad0ff,#2f7dd1'):''}${pay?bar('🪙 PAY',pay+'/wave',Math.log2(pay+1)*12,'#ffe27a,#ffb02a'):''}${t.mods.some(m=>m.k==='coffee')?bar('☕ BOOST','+'+Math.round(30*(1+.15*(t.lvl-1))*(1+.3*(t.rank||0))*(has('mug')?2:1)*(1+(t.flags.brew||0)))+'%',60,'#c08a5a,#6b4a32'):''}</div>`)}${sec('abil','✨ Abilities & perks',`<div class="mods">${mods}${syn}${Object.entries((t.abil||[]).reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>{const a=abilName(id);return a?`<div style="color:#1a6aa8"><b>${a[1]} ${esc(a[2])}${n>1?' x'+n:''}</b> · ${esc(a[3])}</div>`:''}).join('')}${t.lvl<9?`<div class="sub" style="font-size:11px">Next tower upgrade pick at level ${t.lvl<3?3:t.lvl<6?6:9}.</div>`:''}${(t.innate||[]).map(g=>`<div style="color:#8a40ff"><b>💎 Perk: ${ATT[g.k].e} ${esc(ATT[g.k].n)}</b> · ${esc(ATT[g.k].d)}</div>`).join('')}${(t._brew||[]).map(g=>`<div style="color:#8a5a2a"><b>☕ From a Coffee Maker: ${ATT[g.k].e} ${esc(ATT[g.k].n)}${g.lv?' '+GLV[g.lv]:''}</b> · ${esc(ATT[g.k].d)}</div>`).join('')}${t.mods.some(m=>m.k==='coffee')?'<div style="color:#8a5a2a"><b>☕ Shares its gear and perks</b> with every tower in its aura.</div>':''}</div>`)}${sec('gear','🎒 Gear ('+t.gear.length+'/'+slots()+')','<div id="gs"></div>')}`;
+ selEl.innerHTML=`<button class="x" id="selx" title="Close">✕</button><h3>${esc(TW[main(t)].n)}</h3><div class="selhead"><div class="portrait" id="pt"></div><div><div class="selname">${esc(tName(t))} <span style="font:700 12px Fredoka;color:#fff;background:${RANKS[t.rank||0].c};border:2px solid #2b2118;border-radius:99px;padding:1px 8px;vertical-align:middle">${'💎'.repeat(t.rank||0)} ${RANKS[t.rank||0].n}</span></div><div class="stars" style="color:${tc}">${'★'.repeat(Math.min(t.lvl,10))}${t.lvl>10?' +'+(t.lvl-10):''} <span class="sub" style="font:600 12px Inter">Level ${t.lvl}</span></div><div class="sub" style="font-size:12px">💀 ${t.kills} squashed · 💥 ${fmt(t.dealt)} damage</div></div></div><div class="row" id="sb"></div>${sec('stats','📊 Stats',`<div class="bars">${dmg?bar('💥 DMG',dmg<10?dmg.toFixed(1):fmt(dmg),Math.log2(dmg+1)*9,'#ff7a6a,#e0303a'):''}${rate?bar('⚡ SPEED',rate.toFixed(1)+'/s',rate*22,'#ffd23a,#ff9a2a'):''}${rng?bar('🎯 RANGE',rng.toFixed(1),rng*22,'#7ad0ff,#2f7dd1'):''}${pay?bar('🪙 PAY',pay+'/wave',Math.log2(pay+1)*12,'#ffe27a,#ffb02a'):''}${t.mods.some(m=>m.k==='coffee')?bar('☕ BOOST','+'+Math.round(30*(1+.15*(t.lvl-1))*(1+.3*(t.rank||0))*(has('mug')?2:1)*(1+(t.flags.brew||0)))+'%',60,'#c08a5a,#6b4a32'):''}</div>`)}${sec('abil','✨ Abilities & perks',`<div class="mods">${mods}${syn}${Object.entries((t.abil||[]).reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>{const a=abilName(id);return a?`<div style="color:#1a6aa8"><b>${a[1]} ${esc(a[2])}${n>1?' x'+n:''}</b> · ${esc(a[3])}</div>`:''}).join('')}<div class="sub" style="font-size:11px">Next upgrade pick at level ${(Math.floor(t.lvl/3)+1)*3}${t.lvl>=9?' (MEGA picks!)':''}.</div>${(t.innate||[]).map(g=>`<div style="color:#8a40ff"><b>💎 Perk: ${ATT[g.k].e} ${esc(ATT[g.k].n)}</b> · ${esc(ATT[g.k].d)}</div>`).join('')}${(t._brew||[]).map(g=>`<div style="color:#8a5a2a"><b>☕ From a Coffee Maker: ${ATT[g.k].e} ${esc(ATT[g.k].n)}${g.lv?' '+GLV[g.lv]:''}</b> · ${esc(ATT[g.k].d)}</div>`).join('')}${t.mods.some(m=>m.k==='coffee')?'<div style="color:#8a5a2a"><b>☕ Shares its gear and perks</b> with every tower in its aura.</div>':''}</div>`)}${sec('gear','🎒 Gear ('+t.gear.length+'/'+slots()+')','<div id="gs"></div>')}`;
  selEl.querySelector('#selx').onclick=()=>{G.sel=null;renderSel()};selEl.querySelectorAll('.sec').forEach(d=>d.querySelector('.sech').onclick=()=>{const k=d.dataset.k;SO[k]=SO[k]?0:1;d.classList.toggle('open',!!SO[k]);d.querySelector('.sech b').textContent=SO[k]?'−':'+'});
  selEl.querySelector('#pt').append(icon(main(t)));
  renderGearSlots(t);
  const sb=selEl.querySelector('#sb');
- const up=document.createElement('button');up.className='go upg';const um=main(t),ut=um==='piggy'?'+60% coins every wave':um==='coffee'?'Stronger boost, bigger aura':um==='lantern'?'Bigger light':'+45% damage, faster, more range';up.innerHTML=`<span>⬆ Level ${t.lvl+1} · 🪙 ${uc}</span><small>${ut}${[3,6,9].includes(t.lvl+1)?' + ⭐ upgrade pick':''}</small>`;up.disabled=G.coins<uc;
- up.onclick=()=>{if(G.coins<uc)return;G.coins-=uc;t.spent+=uc;t.lvl++;t.born=G.time;if(t.lvl===3||t.lvl===6||t.lvl===9)setTimeout(()=>perkPick(t),350);burstAt(t.x,t.y,22,['#ffd23a','#fff','#7ad0ff','#ff9ec0']);G.fx.push({x:t.x,y:t.y,t:.5,max:.5,ring:1.2,col:'#ffd23a'});G.words.push({x:t.x,y:t.y-.5,t:.9,max:.9,txt:'LEVEL UP!',col:'#ffd23a',sz:26,rot:rnd(-.15,.15)});popFx(up,['⭐','✨','💥','⬆️'],18);renderSel();selEl.classList.remove('flash');void selEl.offsetWidth;selEl.classList.add('flash');updBtns()};
+ const up=document.createElement('button');up.className='go upg';const um=main(t),ut=um==='piggy'?'+60% coins every wave':um==='coffee'?'Stronger boost, bigger aura':um==='lantern'?'Bigger light':'+45% damage, faster, more range';up.innerHTML=`<span>⬆ Level ${t.lvl+1} · 🪙 ${uc}</span><small>${ut}${(t.lvl+1)%3===0?' + ⭐ upgrade pick':''}</small>`;up.disabled=G.coins<uc;
+ up.onclick=()=>{if(G.coins<uc)return;G.coins-=uc;t.spent+=uc;t.lvl++;t.born=G.time;if(t.lvl%3===0)setTimeout(()=>perkPick(t),350);burstAt(t.x,t.y,22,['#ffd23a','#fff','#7ad0ff','#ff9ec0']);G.fx.push({x:t.x,y:t.y,t:.5,max:.5,ring:1.2,col:'#ffd23a'});G.words.push({x:t.x,y:t.y-.5,t:.9,max:.9,txt:'LEVEL UP!',col:'#ffd23a',sz:26,rot:rnd(-.15,.15)});popFx(up,['⭐','✨','💥','⬆️'],18);renderSel();selEl.classList.remove('flash');void selEl.offsetWidth;selEl.classList.add('flash');updBtns()};
  const fu=document.createElement('button');fu.textContent='🔗 Fuse';fu.title='Fuse with another tower';fu.disabled=G.towers.length<2;fu.onclick=()=>{G.fuseFrom=t;G.place=null;renderShop()};
  const iv=document.createElement('button');iv.textContent='🎒 Gear';iv.onclick=()=>{invSel=t;inventory()};
  const se=document.createElement('button');se.textContent=`💰 Sell ${sellVal(t)}`;se.title='Sell (Delete key, press twice)';if(G.sellArm===t&&G.time-G.sellArmT<2.5){se.textContent='⚠️ Sure? Click again';se.className='warn'}se.onclick=()=>{if(G.sellArm===t&&G.time-G.sellArmT<2.5)return sellT(t,se);G.sellArm=t;G.sellArmT=G.time;se.textContent='⚠️ Sure? Click again';se.className='warn'};
