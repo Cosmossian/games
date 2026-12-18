@@ -292,6 +292,11 @@ body.phone button{min-height:44px}body.phone .ctl button,body.phone .ctl-row but
 .slotbuy{display:block;width:100%;margin-top:6px;padding:6px 8px;border:3px dashed #2b2118;border-radius:12px;background:#fff8e0;font:700 13px Fredoka,sans-serif;color:#2b2118!important;cursor:pointer}.slotbuy b{color:#c07a00}.slotbuy:hover:not(:disabled){background:#ffe08a}.slotbuy:disabled{opacity:.55;cursor:default}
 .tb.lock canvas,.tb.lock img,.tb.lock .ic{filter:brightness(0) opacity(.75)}.tb.lock{background:#e8e2d8!important}.tb.lock .tx span{letter-spacing:2px;color:#5a4a38!important}
 .gcat{font-style:normal;font-size:11px;border-radius:6px;padding:0 3px;background:color-mix(in srgb,var(--gc) 18%,#fff);border:1px solid var(--gc)}.takes{font:600 12px Inter,sans-serif;color:#6a5a48!important;margin:2px 0 6px}
+@keyframes blessbg{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.r-blessed,.t-blessed,.pk.blessed{--gl:#ffe680;border-color:#e8b400!important;background:linear-gradient(110deg,#fffdf0,#fff3b0,#ffffff,#fff3b0,#fffdf0)!important;background-size:200% 100%!important;box-shadow:0 4px 0 #2b2118,0 0 22px #ffe680!important}
+.t-blessed{animation:cflip .45s cubic-bezier(.3,1.5,.5,1) forwards,blessbg 2.5s linear infinite!important}.r-blessed,.pk.blessed{animation:blessbg 2.5s linear infinite}
+.gi.blessed{background:linear-gradient(110deg,#fffdf0,#fff3b0,#fff,#fff3b0)!important;background-size:200% 100%!important;border-color:#e8b400!important;box-shadow:0 0 12px #ffe68099;animation:blessbg 2.5s linear infinite}
+.relic.blessed{border-color:#e8b400!important;box-shadow:0 0 12px #ffe680!important;background:#fffbe0!important}
 @keyframes pitpop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 </style><script src="/nav.js" defer></script>
 </head><body>
@@ -510,7 +515,7 @@ const ATT={
  cereal:{e:'🥣',n:'Soggy Cereal',d:'Attacks twice as fast, but deals 40% less damage.',r:'cursed'},
  disco:{e:'🪩',n:'Disco Ball',d:'+40% damage, attack speed and range. Only the Queen Ant drops it.',r:'boss'},
 };
-const RCOL={common:'#2f9df1',rare:'#a060ff',cursed:'#e0483e',boss:'#ffb02a',mythic:'#ff3fd0'};
+const RCOL={common:'#2f9df1',rare:'#a060ff',cursed:'#e0483e',blessed:'#e8b400',boss:'#ffb02a',mythic:'#ff3fd0'};
 Object.assign(ATT,{
  crown:{e:'👑',n:'Tiny Crown',d:'+60% damage, and this tower\'s squashes pay +3 coins. Mythic: only rare bugs drop it.',r:'mythic'},
  rocket:{e:'🚀',n:'Pocket Rocket',d:'Every 2.5 seconds, fires a rocket at the toughest bug nearby for a huge explosion. Mythic.',r:'mythic'},
@@ -532,7 +537,18 @@ function rareLoot(b){const R2=RARE[b.rare],x=b.x,y=b.y;G.rareKills=(G.rareKills|
  else if(b.rare==='gift'){for(let i=0;i<3;i++)dropGear(x+rnd(-.5,.5),y+rnd(-.5,.5),null,1)}
  else if(b.rare==='crystal'){dropGear(x,y,pick(['crown','rocket','sprinkles','clock']))}
 }
-function rollGear(noCurse){const r=Math.random();const tier=r<.68?'common':r<.92||noCurse?'rare':'cursed';return pick(Object.keys(ATT).filter(k=>ATT[k].r===tier&&!ATT[k].nodrop&&(!ATT[k].pack||metaLv(ATT[k].pack))))}
+Object.assign(ATT,{
+ cskull:{e:'💀',n:'Cursed Skull',d:'+90% damage, but -30% attack speed.',r:'cursed',fx:{dmg:.9,rate:-.3}},
+ vdoll:{e:'🪆',n:'Voodoo Pin',d:'25% chance for triple damage, but -25% range.',r:'cursed',fx:{crit:.25,range:-.25}},
+ hexcoin:{e:'🧿',n:'Hexed Coin',d:'+6 coins per squash, but -25% damage.',r:'cursed',fx:{coin:6,dmg:-.25}},
+ bcat:{e:'🐈‍⬛',n:'Black Cat',d:'+60% attack speed, but -30% range.',r:'cursed',fx:{rate:.6,range:-.3}},
+ halo:{e:'😇',n:'Tiny Halo',d:'Blessed: +35% damage and 5% chance for triple damage.',r:'blessed',fx:{dmg:.35,crit:.05}},
+ feath:{e:'🪶',n:'Blessed Feather',d:'Blessed: +30% attack speed and +15% range.',r:'blessed',fx:{rate:.3,range:.15}},
+ grail:{e:'🏆',n:'Picnic Grail',d:'Blessed: +3 coins per squash and 4% chance squashes drop loot.',r:'blessed',fx:{coin:3,loot:.04}},
+ hbell:{e:'🔔',n:'Chapel Bell',d:'Blessed: +20% damage and a 10% chance to stun bugs.',r:'blessed',fx:{dmg:.2,stun:.1}},
+ wstar:{e:'🌟',n:'Wishing Star',d:'Blessed: +25% range, +20% damage, 8% chance for triple damage.',r:'blessed',fx:{range:.25,dmg:.2,crit:.08}},
+});
+function rollGear(noCurse){const r=Math.random();const tier=r<.66?'common':r<.9?'rare':r<.975?(noCurse?'rare':'cursed'):'blessed';return pick(Object.keys(ATT).filter(k=>ATT[k].r===tier&&!ATT[k].nodrop&&(!ATT[k].pack||metaLv(ATT[k].pack))))}
 function slots(t){return (has('spatula')?3:2)+((t&&t.xs)||0)}
 function slotCost(t){return Math.round((60+G.wave*8)*Math.pow(2.2,t.xs||0))}
 function bagMax(){return BAGMAX+4*(G.bagX||0)}function bagCost(){return Math.round((50+G.wave*6)*Math.pow(1.9,G.bagX||0))}
@@ -565,7 +581,19 @@ RELICS.push(
  lint:'epic',globe:'epic',hamster:'epic',eight:'epic',glitter:'epic',laser:'epic',boombox:'epic',pinata:'epic',freezer:'epic',anvil:'epic',rocketfuel:'epic',magnet:'epic',
  chainr:'epic',spatula:'legendary',compost:'legendary',lava:'legendary',clown:'legendary',goldtooth:'legendary',gspatula:'legendary',partymode:'legendary'};
  for(const r of RELICS)r.tier=r.cursed?'cursed':T[r.id]||'rare'}
-const TIERS=['common','rare','epic','legendary'],TCOL={common:'#7aa0b8',rare:'#2f9df1',epic:'#a060ff',legendary:'#ffb000',cursed:'#e0483e'};
+RELICS.push(
+ {id:'skullring',e:'💀',n:'Skull Ring',d:'All towers deal +60% damage, but bugs have +25% health.',cursed:1,tier:'cursed',on:()=>{G.cDmg*=1.6;G.cHp*=1.25}},
+ {id:'voodoo',e:'🪆',n:'Voodoo Doll',d:'Bugs pay +50% coins, but you lose 1 crumb at the start of every wave.',cursed:1,tier:'cursed',on:()=>{G.cCoin*=1.5}},
+ {id:'chourglass',e:'⌛',n:'Cursed Hourglass',d:'Towers attack 40% faster, but bugs move 15% faster.',cursed:1,tier:'cursed',on:()=>{G.cRate*=1.4;G.cBspd*=1.15}},
+ {id:'bmirror',e:'🪞',n:'Broken Mirror',d:'Towers reach 40% farther, but bugs pay 20% fewer coins.',cursed:1,tier:'cursed',on:()=>{G.cRng*=1.4;G.cCoin*=.8}},
+ {id:'bhalo',e:'😇',n:'Angel\'s Halo',d:'Blessed: all towers deal +25% damage.',blessed:1,tier:'blessed',on:()=>{G.cDmg*=1.25}},
+ {id:'bfeather',e:'🕊️',n:'Dove Feather',d:'Blessed: all towers attack 20% faster.',blessed:1,tier:'blessed',on:()=>{G.cRate*=1.2}},
+ {id:'hwater',e:'💧',n:'Holy Water',d:'Blessed: +10 crumbs right now.',blessed:1,tier:'blessed',on:()=>{G.crumbs+=10;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs)}},
+ {id:'bpicnic',e:'🧺',n:'Blessed Picnic',d:'Blessed: bugs pay +25% coins.',blessed:1,tier:'blessed',on:()=>{G.cCoin*=1.25}},
+ {id:'harp',e:'🎵',n:'Heavenly Harp',d:'Blessed: all towers reach 15% farther.',blessed:1,tier:'blessed',on:()=>{G.cRng*=1.15}},
+ {id:'gwings',e:'🪽',n:'Guardian Wings',d:'Blessed: heal 2 crumbs at the start of every wave.',blessed:1,tier:'blessed'},
+ {id:'lstar',e:'🌠',n:'Lucky Star',d:'Blessed: +1 stardust from every boss.',blessed:1,tier:'blessed'});
+const TIERS=['common','rare','epic','legendary'],TCOL={common:'#7aa0b8',rare:'#2f9df1',epic:'#a060ff',legendary:'#ffb000',cursed:'#e0483e',blessed:'#e8b400'};
 function rollTier(){const h=G.heat||0,w=[Math.max(4,50-14*h),32,14+6*h,4+5*h];let x=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<4;i++){if((x-=w[i])<0)return TIERS[i]}return 'common'}
 Object.assign(ATT,{
  slinky:{e:'🌀',n:'Slinky',d:'Hits spring onto 2 more bugs for 35% damage.',r:'rare',pack:'toys'},
@@ -1406,7 +1434,7 @@ function startWave(){insCheck();if(G.riftWarn&&!G.riftShown){G.riftShown=1;setTi
  if(G.guestNext){G.guest={k:G.guestNext,d:paths[0].len-1.5,hp:100,max:100};G.guestNext=null}
  if(G.war)setTimeout(()=>{G.banner={text:'⚔️ BUG WAR!',sub:'Rival bug families are fighting each other this wave!',t:2,max:2};announce('war')},1700);
  if(G.wx==='night')announce('night');if(G.queue.some(q=>q.k==='raccoon'))setTimeout(()=>announce('raccoon'),3000);if(evoN)setTimeout(()=>announce('evo'),2000);
- if(G.wx==='night'&&!G.unlocked.includes('lantern')){unlockT('lantern');toast('🌙 Night shift! The Camp Lantern is unlocked to light up your towers.','#2f7dd1')}G.spawnT=.5;G.lostThisWave=0;if(G.timeDino){G.timeDino=0;G.dinoT=4}{let il=0;for(const t of G.towers)for(const g of t.gear||[])if(g.il)il++;if(il){G.crumbs=Math.max(1,G.crumbs-il);toast('🕶️ Contraband tax: -'+il+' crumb'+(il>1?'s':'')+' for illegal gear','#3a2a3a')}}G.bubbleLeft=has('bubble')?3:0;G.globeT=12;G.eight=has('eight')?pick(['gold','dmg','rate','slow']):null;
+ if(G.wx==='night'&&!G.unlocked.includes('lantern')){unlockT('lantern');toast('🌙 Night shift! The Camp Lantern is unlocked to light up your towers.','#2f7dd1')}G.spawnT=.5;G.lostThisWave=0;if(G.timeDino){G.timeDino=0;G.dinoT=4}if(has('voodoo'))G.crumbs=Math.max(1,G.crumbs-1);if(has('gwings')){G.crumbs+=2;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs)}{let il=0;for(const t of G.towers)for(const g of t.gear||[])if(g.il)il++;if(il){G.crumbs=Math.max(1,G.crumbs-il);toast('🕶️ Contraband tax: -'+il+' crumb'+(il>1?'s':'')+' for illegal gear','#3a2a3a')}}G.bubbleLeft=has('bubble')?3:0;G.globeT=12;G.eight=has('eight')?pick(['gold','dmg','rate','slow']):null;
  G.banner=G.wave%10===0?{text:BOSSD[G.bossK][0]+' '+BOSSD[G.bossK][1],sub:'Wave '+G.wave+': '+BOSSD[G.bossK][2],t:2.2,max:2.2,boss:1}:{text:'WAVE '+G.wave,sub:G.wave===1?'Here they come!':'',t:1.5,max:1.5};
  if(evoN)G.banner.sub=(G.banner.sub?G.banner.sub+'  ':'')+'🧬 '+evoN+' leaker'+(evoN>1?'s':'')+' came back EVOLVED!';
  if(G.wx!=='sun')G.banner.sub=(G.banner.sub?G.banner.sub+'  ':'')+WX[G.wx].e+' '+WX[G.wx].n+'!';
@@ -1578,7 +1606,7 @@ function kill(b,t){sfx(BUG[b.k]&&BUG[b.k].boss?'boom':'splat');
  if(t){const lc=sFx(t,'loot'),dr=sFx(t,'drain');if(lc&&Math.random()<lc)spawnLoot(b.x,b.y);if(dr&&Math.random()<dr){G.crumbs++;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs);if(G.words.length<30)G.words.push({x:b.x,y:b.y-.5,t:.7,max:.7,txt:'+1 🍪',col:'#e0a060',sz:18,rot:0})}}
  if(b.bg&&b.bg.eggs&&!b.small){G._noBG=1;for(let i=0;i<2;i++){spawn(b.k,Math.max(0,b.d-.2-i*.25),false,b.p);const n=G.bugs[G.bugs.length-1];n.hp=n.maxHp=b.maxHp*.35;n.small=1;n.r*=.8}G._noBG=0;if(G.words.length<30)G.words.push({x:b.x,y:b.y-.4,t:.7,max:.7,txt:'SPLIT!',col:'#ffe066',sz:20,rot:0})}
  if(BUG[b.k].gsplit&&!b.small){for(let i=0;i<2;i++){spawn(b.k,Math.max(0,b.d-.15-i*.2),false,b.p);const n=G.bugs[G.bugs.length-1];n.hp=n.maxHp=b.maxHp*.4;n.small=1;n.r*=.75;if(b.ret)n.ret=1}}
- if(BUG[b.k].boss){META.dust=(META.dust||0)+1+cosLv('dust')+Math.floor((G.stage||0)/3);saveMeta();if(G.words.length<30)G.words.push({x:b.x,y:b.y-1,t:1.6,max:1.6,txt:'🌠 +'+(1+Math.floor((G.stage||0)/3))+' STARDUST',col:'#c8b8ff',sz:24,rot:0})}
+ if(BUG[b.k].boss){META.dust=(META.dust||0)+1+cosLv('dust')+(has('lstar')?1:0)+Math.floor((G.stage||0)/3);saveMeta();if(G.words.length<30)G.words.push({x:b.x,y:b.y-1,t:1.6,max:1.6,txt:'🌠 +'+(1+Math.floor((G.stage||0)/3))+' STARDUST',col:'#c8b8ff',sz:24,rot:0})}
  if(b.stolen){stash(b.stolen);renderBag();if(G.words.length<30)G.words.push({x:b.x,y:b.y-.6,t:1,max:1,txt:'RECOVERED '+ATT[b.stolen.k].e,col:'#5ac040',sz:20,rot:0});b.stolen=null}
  if(t&&!t.ghost)petKill(t);
  if(t&&t.flags.cook&&main(t)==='micro'&&!BUG[b.k].boss&&!b.rare&&Math.random()<.25&&(G.allies=G.allies||[]).length<20)G.allies.push({p:b.p,d:b.d,k:b.k,t:7,dmg:tDmg(t,t.mods[0])*.3,cd:0,x:b.x,y:b.y});
@@ -2176,7 +2204,7 @@ function renderBag(){const el=document.getElementById('bag');if(!el)return;el.in
   const w=document.createElement('div');w.className='gw'+(G.throwG===g?' arm':'')+(G.equipG===g?' eq':'');w.append(b,tb,x);el.append(w)});
  const pr=gPairs();if(pr.length){const cb=document.createElement('button');cb.className='go comb';cb.innerHTML=`⭐ Combine ${pr.length} pair${pr.length>1?'s':''}`;cb.title='Merge identical gear into ★ versions';cb.onclick=()=>{popFx(cb,['⭐','✨','💎'],22);combineAll()};el.prepend(cb)}}
 function renderRelics(){
- relEl.innerHTML=G.relics.length?G.relics.map(r=>`<button class="relic${r.cursed?' cursed':''}" title="${esc(r.n)}: ${esc(r.d)}">${r.e||'✨'}</button>`).join('')+'<p class="hint" style="width:100%;margin:4px 0 0">Hover for details, click for the full list.</p>':'<span class="note">None yet. You pick one every 3 waves.</span>';relEl.querySelectorAll('.relic').forEach(b=>b.onclick=()=>{if(G.state==='play')treasuresOv()});
+ relEl.innerHTML=G.relics.length?G.relics.map(r=>`<button class="relic${r.cursed?' cursed':r.blessed?' blessed':''}" title="${esc(r.n)}: ${esc(r.d)}">${r.e||'✨'}</button>`).join('')+'<p class="hint" style="width:100%;margin:4px 0 0">Hover for details, click for the full list.</p>':'<span class="note">None yet. You pick one every 3 waves.</span>';relEl.querySelectorAll('.relic').forEach(b=>b.onclick=()=>{if(G.state==='play')treasuresOv()});
  document.getElementById('adapt').textContent=G.resist.length?'The bugs currently resist '+G.resist.join(' and ')+' damage. Mix your damage types.':'Every 5 waves the bugs adapt to your most used damage type.';
 }
 function canPlace(x,y){return x>=0&&y>=0&&x<COLS&&y<ROWS&&!grid[y][x]&&!G.towers.some(t=>t.gx===x&&t.gy===y)}
@@ -2221,6 +2249,7 @@ function showUnlock(k){G.banner={text:'🔓 NEW TOWER!',sub:TW[k].n+' is now in 
  const b=[...shopEl.querySelectorAll('.tb')].find(x=>x.dataset.k===k);if(b){b.scrollIntoView({block:'nearest',behavior:'smooth'});popFx(b,['🔓','⭐','✨','🎉'],22)}
  const tip=document.createElement('div');tip.className='unlk';tip.innerHTML=`<div class="ui">${''}</div><div><b>🔓 New tower unlocked!</b><br><span style="font-size:18px;font-weight:700">${esc(TW[k].n)}</span><br><small>${esc(TW[k].d)}</small></div>`;tip.querySelector('.ui').append(icon(k));document.body.append(tip);setTimeout(()=>tip.classList.add('out'),4200);setTimeout(()=>tip.remove(),4800)}
 function makeCard(){const tier=rollTier(),ti=TIERS.indexOf(tier),r0=Math.random();
+ if(r0>=.12&&r0<.12+.05+.02*(G.heat||0)){const bs=relPool().filter(r=>r.blessed&&!has(r.id));if(bs.length){const r=pick(bs);return {tier:'blessed',t:'Blessed treasure',e:r.e,n:r.n,d:r.d,fn:()=>addRelic(r)}}}
  if(r0<.12){const cs=relPool().filter(r=>r.cursed&&!has(r.id));if(cs.length){const r=pick(cs),bonus=80+G.wave*8;return {tier:'cursed',t:'Cursed bargain',e:r.e,n:r.n,d:r.d+' Comes with +'+bonus+' coins.',fn:()=>{addRelic(r);G.coins+=bonus}}}}
  if(r0<.8){for(let k=ti;k>=0;k--){const av=relPool().filter(r=>r.tier===TIERS[k]&&!has(r.id));if(av.length){const r=pick(av);return {tier:TIERS[k],t:TIERS[k]+' treasure',e:r.e,n:r.n,d:r.d,fn:()=>addRelic(r)}}}}
  if(r0<0){const gt=['common','rare','boss','mythic'][ti];const pool=Object.keys(ATT).filter(k=>ATT[k].r===gt&&(!ATT[k].pack||metaLv(ATT[k].pack)));const k=pick(pool.length?pool:Object.keys(ATT).filter(k=>ATT[k].r==='rare'));return {tier,t:tier+' gear',e:ATT[k].e,n:ATT[k].n,d:ATT[k].d+' Goes to your inventory.',fn:()=>giveGear(k)}}
@@ -2294,7 +2323,7 @@ function perkPick(t){const ap=abilPool(t).sort(()=>Math.random()-.5).slice(0,3);
  const r=t.rank||0,pool=Object.keys(ATT).filter(k=>(ATT[k].r==='common'||ATT[k].r==='rare'||(t.lvl>=6&&ATT[k].r==='mythic'))&&k!=='sandwich'&&k!=='cap'&&(!ATT[k].pack||metaLv(ATT[k].pack))).sort(()=>Math.random()-.5).slice(0,3);
  const was=G.state;overlay(`<div class="card"><h2>⭐ ${esc(tName(t))} reached level ${t.lvl}!</h2><p class="sub">Pick a permanent perk. It works like gear but takes no slot.</p><div class="picks">${pool.map((k,i)=>`<button class="pk ${ATT[k].r==='mythic'?'r-treasure':'r-rare'}" data-i="${i}"><em>${ATT[k].e}</em><i>${ATT[k].r==='mythic'?'Mythic perk':'Perk'}</i><b>${esc(ATT[k].n)}</b>${esc(ATT[k].d)}</button>`).join('')}</div></div>`);
  ov.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{const k=pool[+b.dataset.i];t.innate=[...(t.innate||[]),{k,n:0}];popFx(b,[ATT[k].e,'⭐','✨'],18);closeOv();G.words.push({x:t.x,y:t.y-.7,t:1.2,max:1.2,txt:ATT[k].e+' '+ATT[k].n.toUpperCase()+'!',col:'#c08aff',sz:24,rot:rnd(-.1,.1)});burstAt(t.x,t.y,26,['#c08aff','#fff','#ffd23a']);G.sel=t;renderSel()})}
-function addRelic(r){G.relics.push(r);if(r.id==='cake'){G.crumbs+=12;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs)}if(r.id==='gspatula')for(const t of G.towers){t.lvl++;t.born=G.time}if(r.id==='blanket')G.crumbs+=15}
+function addRelic(r){G.relics.push(r);if(r.on)r.on();if(r.id==='cake'){G.crumbs+=12;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs)}if(r.id==='gspatula')for(const t of G.towers){t.lvl++;t.born=G.time}if(r.id==='blanket')G.crumbs+=15}
 function junkCost(){return Math.round(25*Math.pow(1.25,G.junkN))}
 const REEL=['Lint','Coin','Coin','Star','Gift','Lint','Coin','Star'];
 function junk(){
@@ -2338,7 +2367,7 @@ function renderInv(){
  const C=ov.querySelector('#icomb'),pr=gPairs();if(pr.length){pr.forEach(([key])=>{const [k,lv]=key.split(':'),A=ATT[k];const cb=document.createElement('button');cb.className='go comb';cb.innerHTML=`⭐ Combine 2× ${A.e} ${esc(A.n)}${GLV[+lv]} → ${GLV[+lv+1]}`;cb.onclick=()=>{popFx(cb,[A.e,'⭐','✨','💎'],20);combineGear(key);renderInv()};C.append(cb)});if(pr.length>1){const ab=document.createElement('button');ab.className='go';ab.textContent='⭐ Combine all';ab.onclick=()=>{popFx(ab,['⭐','✨','💎'],24);combineAll();renderInv()};C.append(ab)}}
  if(t)ov.querySelectorAll('#islots .slot').forEach((d,i)=>{const g=t.gear[i];if(g&&g.lv){const bb=d.querySelector('b');if(bb)bb.insertAdjacentHTML('afterend',gStar(g))}});
 }
-function throwPow(g){const r=ATT[g.k].r;return (({common:1,rare:1.7,cursed:1.4,boss:3.5,mythic:5})[r]||1)*(1+.6*(g.lv||0))}
+function throwPow(g){const r=ATT[g.k].r;return (({common:1,rare:1.7,cursed:1.4,blessed:3,boss:3.5,mythic:5})[r]||1)*(1+.6*(g.lv||0))}
 function chuck(g,x,y){const pw=throwPow(g),A=ATT[g.k],R=1.5+.25*(g.lv||0)+(A.r==='mythic'||A.r==='boss'?.8:0),dmg=(30+G.wave*6)*hpMul(G.wave)*stageMul()*.5*pw;
  G.fx.push({x,y,t:.6,max:.6,ring:R,col:RCOL[A.r]});G.fx.push({x,y,t:.4,max:.4,ring:R*.6,col:'#fff'});burstAt(x,y,40,[RCOL[A.r],'#fff','#ffd23a','#ff6a3a']);for(let i=0;i<14;i++){const a=rnd(0,TAU),v=rnd(2,5);G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:4,t:.9,max:.9,glow:1,col:pick([RCOL[A.r],'#ffd23a','#fff']),sz:rnd(6,12)})}
  G.shake=Math.max(G.shake||0,.35+pw*.05);G.punch=Math.max(G.punch||0,.8);G.flash=Math.max(G.flash||0,.15);
@@ -2349,9 +2378,9 @@ function chuck(g,x,y){const pw=throwPow(g),A=ATT[g.k],R=1.5+.25*(g.lv||0)+(A.r==
  if(g.k==='cap'||g.k==='crown'){const c=Math.round(20*pw+G.wave*2);G.coins+=c;G.words.push({x,y:y+.5,t:1,max:1,txt:'+'+c+' 🪙',col:'#ffd23a',sz:24,rot:0})}
  if(g.k==='sandwich'||g.k==='cereal'){G.crumbs+=2;G.words.push({x,y:y+.5,t:1,max:1,txt:'+2 🍪',col:'#ffb070',sz:24,rot:0})}
  G.thrown=(G.thrown||0)+1;return n}
-function gearVal(k,lv){return ({common:15,rare:35,cursed:20,boss:120,mythic:150})[ATT[k].r]*(1+(lv||0)*1.5)|0}
+function gearVal(k,lv){return ({common:15,rare:35,cursed:20,blessed:90,boss:120,mythic:150})[ATT[k].r]*(1+(lv||0)*1.5)|0}
 /* ---------- shop ---------- */
-function gearPrice(k){const w=Math.max(1,G.wave);return Math.round(({common:45,rare:95,cursed:60,boss:400})[ATT[k].r]*(1+w*.06))}
+function gearPrice(k){const w=Math.max(1,G.wave);return Math.round(({common:45,rare:95,cursed:60,blessed:260,boss:400})[ATT[k].r]*(1+w*.06))}
 function makeStock(){const st=[];for(let i=0;i<4+Math.min(3,G.stage||0)+metaLv('bigshop');i++){const k=Math.random()<.05?'disco':rollGear();st.push({type:'gear',k,price:gearPrice(k)})}
  const av=relPool().filter(r=>!has(r.id)).sort(()=>Math.random()-.5).slice(0,2);for(const r of av)st.push({type:'tre',r,price:Math.round(160*(1+G.wave*.08))});
  st.push({type:'crumbs',price:Math.round(50+G.wave*6)});st.push({type:'level',price:Math.round(70+G.wave*10)});return st}
@@ -2361,7 +2390,7 @@ function renderShopOv(){
  const rr=Math.round(15*Math.pow(1.5,G.rerollN));
  const cards=G.stock.map((it,i)=>{let e,t,n,d,cl='';
   if(it.type==='gear'){const A=ATT[it.k];e=A.e;t=A.r==='boss'?'Legendary gear':A.r[0].toUpperCase()+A.r.slice(1)+' gear';n=A.n;d=A.d;cl=' r-'+A.r;if(A.r==='cursed')cl+=' cursed'}
-  else if(it.type==='tre'){e=it.r.e;t=it.r.cursed?'Cursed treasure':'Treasure';n=it.r.n;d=it.r.d;cl=it.r.cursed?' cursed':' r-treasure'}
+  else if(it.type==='tre'){e=it.r.e;t=it.r.cursed?'Cursed treasure':it.r.blessed?'Blessed treasure':'Treasure';n=it.r.n;d=it.r.d;cl=it.r.cursed?' cursed':it.r.blessed?' r-blessed':' r-treasure'}
   else if(it.type==='crumbs'){e='🍪';t='Snack';cl=' r-cash';n='Crumb Refill';d='+5 crumbs for your picnic basket.'}
   else {e='⭐';t='Upgrade';cl=' r-meta';n='Gold Star Sticker';d='A random tower gains a free level.'}
   return `<button class="pk${cl}${it.sold?' sold':''}" data-i="${i}" ${!it.sold&&G.coins<it.price?'style="opacity:.6"':''}><em>${e}</em><i>${esc(t)}</i><b>${esc(n)}</b>${esc(d)}<span class="pr">${it.sold?'Sold':'🪙 '+it.price}</span></button>`}).join('');
@@ -2421,7 +2450,7 @@ function clawGame(){
 function treasuresOv(){G.state='modal';showOv();
  ov.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><h2>🏆 Treasures</h2><button class="go" id="tx">Close</button></div>
  <p class="sub">${G.resist.length?'⚠️ The bugs currently resist <b>'+G.resist.join(' and ')+'</b> damage. Mix your damage types!':'Every 5 waves the bugs adapt to resist your most used damage type.'}</p>
- ${G.relics.length?'<div class="tlist">'+G.relics.map(r=>`<div class="pk ${r.cursed?'cursed':'r-treasure'}"><em>${r.e||'✨'}</em><i>${r.cursed?'Cursed treasure':'Treasure'}</i><b>${esc(r.n)}</b>${esc(r.d)}</div>`).join('')+'</div>':'<p style="font:700 18px Fredoka,sans-serif;text-align:center;margin:30px 0">No treasures yet. You pick one every 3 waves! 🎁</p>'}</div>`;
+ ${G.relics.length?'<div class="tlist">'+G.relics.map(r=>`<div class="pk ${r.cursed?'cursed':r.blessed?'blessed r-blessed':'r-treasure'}"><em>${r.e||'✨'}</em><i>${r.cursed?'Cursed treasure':r.blessed?'Blessed treasure':'Treasure'}</i><b>${esc(r.n)}</b>${esc(r.d)}</div>`).join('')+'</div>':'<p style="font:700 18px Fredoka,sans-serif;text-align:center;margin:30px 0">No treasures yet. You pick one every 3 waves! 🎁</p>'}</div>`;
  ov.querySelector('#tx').onclick=closeOv}
 function helpOv(){G.state='modal';showOv();
  ov.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><h2>❓ How to play</h2><button class="go" id="hx">Got it!</button></div><ul class="help">
