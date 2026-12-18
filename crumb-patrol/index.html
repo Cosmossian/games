@@ -133,6 +133,13 @@ button.tab{font:700 15px Fredoka,sans-serif}
 .go.big{font:700 24px Fredoka,sans-serif !important;padding:12px 34px;background:linear-gradient(#ff7a5a,#e0202a) !important;color:#fff !important;animation:glowp 1.4s ease-in-out infinite;--gl:#ff4a2aaa}
 #tip{position:fixed;z-index:9999;pointer-events:none;max-width:300px;background:linear-gradient(160deg,#fffdf0,#ffe9c8);color:#2b2118;border:3px solid #2b2118;border-radius:16px;padding:10px 13px;box-shadow:0 6px 0 #2b2118,0 0 0 4px var(--tc,#ffd23a),0 0 26px var(--tc,#ffd23a);font:500 13px/1.4 Inter,sans-serif;opacity:0;transform:scale(.8) translateY(6px);transition:opacity .12s,transform .18s cubic-bezier(.3,1.6,.5,1)}
 #tip.on{opacity:1;transform:none}
+.alpha{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:12px;padding:3px 12px 3px 9px;border:3px solid #2b2118;border-radius:10px;transform:rotate(-6deg);background:repeating-linear-gradient(-45deg,#ffd23a 0 10px,#2b2118 10px 20px) !important;box-shadow:0 4px 0 #2b2118,0 0 18px #ff4fd8aa;position:relative;overflow:hidden;animation:alphaW 2.4s ease-in-out infinite}
+.alpha b{font:700 16px/1 Fredoka,sans-serif !important;letter-spacing:2px;color:#fff !important;-webkit-text-stroke:0;background:#ff3fa0 !important;padding:3px 8px;border-radius:6px;border:2px solid #2b2118;text-shadow:0 2px 0 #2b2118}
+.alpha i{font-style:normal;font-size:16px}
+.alpha::after{content:"";position:absolute;inset:-4px;background:linear-gradient(100deg,transparent 35%,#fff9 50%,transparent 65%);transform:translateX(-120%);animation:alphaS 2.8s ease-in-out infinite}
+@keyframes alphaW{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(-2deg) scale(1.06)}}@keyframes alphaS{60%,100%{transform:translateX(120%)}}
+.logo .alpha{font-size:0;margin-left:14px}.logo .alpha b{font-size:20px !important}
+
 .stk{display:block;margin-top:7px;padding:3px 7px;border-radius:9px;background:#e9ffe2 !important;color:#1f5a22 !important;font:700 13px/1.35 Fredoka,sans-serif;text-align:left}
 .stk s{text-decoration:none;color:#8a7a6a !important}.stk b{color:#109a28 !important;font-size:14px}.stk.nw{background:#fff3c8 !important;color:#6a4a10 !important}
 .own{display:inline-block;margin-left:4px;padding:0 7px;border-radius:99px;background:#109a28 !important;color:#fff !important;font:700 11px Fredoka,sans-serif}
@@ -317,7 +324,7 @@ body.phone #rightp .shop{display:flex!important}body.phone #leftp .bag{display:f
 </head><body>
 <button id="devb" title="Switch between computer and phone layout">🖥️ Auto</button><div id="snd"><div id="sndp" hidden><label>🎵 Music <input type="range" id="sv_m" min="0" max="100"></label><label>🔔 Sounds <input type="range" id="sv_s" min="0" max="100"></label><label><input type="checkbox" id="sv_x" style="flex:0"> Mute all (M key)</label><small id="sv_now"></small></div><button id="sndb" title="Music and sounds">🔊</button></div>
 
-<header><h1>Crumb <span>Patrol</span></h1><p>Googly-eyed household gadgets defend the backyard picnic. A tower defense roguelike prototype.</p></header>
+<header><h1>Crumb <span>Patrol</span><span class="alpha" title="Early test build: things will change and may break"><i>🧪</i><b>ALPHA</b></span></h1><p>Googly-eyed household gadgets defend the backyard picnic. A tower defense roguelike prototype.</p></header>
 <div class="game">
  <aside class="side" id="leftp">
   <div class="sideh"><span>🎒 Inventory</span><button id="invb" title="Open the full inventory (I)">Open</button><button id="wsb" data-tip="Junk Workshop: trade spare gear for powers you can fire during waves">🔧</button></div>
@@ -2597,7 +2604,7 @@ function unlocks(){
  ov.querySelector('#ub').onclick=title;{const pb=ov.querySelector('#prs');if(pb)pb.onclick=()=>{if(pb.dataset.arm!=='1'){pb.dataset.arm='1';pb.textContent='Sure? This resets your stars to 0. Click again';return}META.stars=0;META.prestige=prestigeLv()+1;saveMeta();confetti();unlocks()}}
 }
 function title(){G._title=1;try{if(!G.spice)G.spice=JSON.parse(localStorage.getItem('crumb-spice')||'[]')}catch(e){G.spice=[]}
- overlay(`<div class="card"><div class="ttl"><div class="logo">Crumb <span>Patrol</span></div><p class="tag">Bugs are marching on your picnic! Hold them off with stuff from around the house.</p><div class="parade" id="parade"></div></div>
+ overlay(`<div class="card"><div class="ttl"><div class="logo">Crumb <span>Patrol</span><span class="alpha" title="Early test build: things will change and may break"><i>🧪</i><b>ALPHA</b></span></div><div style="margin-top:4px;font:700 13px Fredoka,sans-serif;color:#ff3fa0 !important">🚧 Alpha build: expect bugs (the other kind too) and big changes!</div><p class="tag">Bugs are marching on your picnic! Hold them off with stuff from around the house.</p><div class="parade" id="parade"></div></div>
  <div class="tips"><span>🗺️ New random path every run</span><span>🏆 Pick a treasure every 3 waves</span><span>🎁 Bosses drop gear for your towers</span><span>💎 Merge towers into rarer ones</span><span>🛒 Shop, 🎰 casino and events</span><span>🕳️ New bug hole every 10 waves</span><span>🌱 The yard grows every 30 waves</span><span>🦹 Bugs steal food: squash them on the way home</span><span>🌦️ Weather changes the bugs</span><span>🐞 Squash rare bugs for loot</span></div>
  <h3 style="margin:10px 0 4px">🌶️ Spice it up <small style="font:600 13px Inter;color:#8a6a48">Each one makes the run harder and gives +25% Gold Stars</small></h3><div class="spices">${SPICE.map(x=>`<button class="spc${(G.spice||[]).includes(x.id)?' on':''}" data-id="${x.id}" title="${esc(x.d)}"><b>${x.e} ${esc(x.n)}</b><small>${esc(x.d)}</small></button>`).join('')}</div><div class="heat"><span id="spm"></span><span class="hb"><i id="spb" style="width:0"></i></span></div>
  ${(META.asc||0)?`<div class="ascr"><b>⛰️ Ascension</b> ${Array.from({length:(META.asc||0)+1},(_,i)=>`<button class="ascb${+(localStorage.getItem('crumb-asc')||0)===i?' on':''}" data-a="${i}" title="${esc(i?ASC.slice(0,i).join(' · '):'Normal run')}">${i||'Off'}</button>`).join('')}<small id="ascd">${esc(+(localStorage.getItem('crumb-asc')||0)?'Curses: '+ASC.slice(0,+(localStorage.getItem('crumb-asc')||0)).join(', ')+' · +'+20*+(localStorage.getItem('crumb-asc')||0)+'% stars':'Reach wave 30 to unlock the next level.')}</small></div>`:''}
