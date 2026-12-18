@@ -1058,7 +1058,7 @@ const PIT=[
  {id:'echo',e:'👻',n:'Ghost of Runs Past',d:'Towers from your best run come back as ghosts for the next wave.',c:'#8a8aa8',w:1,ok:()=>G.wave>=5&&(META.echo||[]).length>0,fn:()=>echoSummon()},
 ];
 function pitRRc(){return Math.round((15+G.wave*2)*Math.pow(1.6,G.pitRR||0))}
-function bossLootOv(){const n=3+(has('lint')?1:0)+(has('magnet')?1:0),opts=[];let guard=0;while(opts.length<n&&guard++<50){const r=Math.random();let k;if(r<.3)k=pick(CRAZYK);else if(r<.42)k=pick(Object.keys(ATT).filter(q=>ATT[q].r==='blessed'));else if(r<.5&&G.wave>=15)k=pick(['crown','rocket','sprinkles','clock','disco'].filter(q=>ATT[q]));else{k=rollGear(1);if(ATT[k].r==='common'&&Math.random()<.6)k=rollGear(1)}if(k&&ATT[k]&&!opts.includes(k))opts.push(k)}
+function bossLootOv(){const n=3+(has('lint')?1:0)+(has('magnet')?1:0),opts=[];let guard=0;while(opts.length<n&&guard++<50){const r=Math.random();let k;if(r<.3)k=pick(CRAZYK);else if(r<.42)k=pick(Object.keys(ATT).filter(q=>ATT[q].r==='blessed'));else if(r<.5&&G.wave>=15)k=pick(['crown','rocket','sprinkles','clock','disco'].filter(q=>ATT[q]));else{k=rollGear(1);if(ATT[k].r==='common'&&Math.random()<.6)k=rollGear(1)}if(k&&ATT[k]&&!opts.includes(k))opts.push(k)}if(G.petOffer){G.petOffer=0;opts[opts.length-1]=pick(Object.keys(PETS))}
  sfx('fanfare');overlay(`<div class="card" style="text-align:center"><h2 style="margin:0">👑 Boss loot!</h2><p class="sub" style="margin:4px 0 10px">Pick one item for your bag. The rest are gone.</p><div class="pits">${opts.map((k,i)=>{const A=ATT[k],c=GCAT[gearCat(k)];return `<button class="pit" data-i="${i}" style="--pc:${RCOL[A.r]||'#a060ff'};animation-delay:${i*.08}s"><div class="pe">${A.e}</div><b>${esc(A.n)}</b><small>${esc(A.d||'')}</small><small style="margin-top:4px;font-weight:800">${c[0]} ${c[1]} · ${esc(A.r)}</small></button>`}).join('')}</div><div class="row" style="justify-content:center"><button id="blx">Skip (+${30+G.wave*3} coins)</button></div></div>`);
  ov.querySelectorAll('.pit').forEach(b=>b.onclick=()=>{const k=opts[+b.dataset.i];popFx(b,[ATT[k].e,'✨','👑'],16);giveGear(k);toast('👑 '+ATT[k].e+' '+ATT[k].n+' added to your bag','#2a8a3a');ov.hidden=true;G.state='play';setTimeout(pitStop,250)});
  ov.querySelector('#blx').onclick=()=>{G.coins+=30+G.wave*3;ov.hidden=true;G.state='play';setTimeout(pitStop,250)}}
@@ -1188,8 +1188,8 @@ function jVal(g){return 1+(g.lv||0)}
 function jCost(){return 3+(G.pw||[]).length}
 // ---------- big idea batch 2 ----------
 // picnic guests
-const GUESTS={grandma:['👵','Grandma','+5 crumbs (she brought cookies)'],dog:['🐕','The Dog','All towers +15% damage for 3 waves (good boy!)'],kid:['🧒','A Kid','A random Fused item'],chef:['🧑‍🍳','The Chef','2 random towers get a free level'],grandpa:['👴','Grandpa','A pile of coins']};
-function guestReward(g){const k=g.k;if(k==='grandma'){G.crumbs+=5;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs)}else if(k==='dog')G.dogW=3;else if(k==='kid'){const it=pick(Object.keys(ATT).filter(x=>ATT[x].tier===2));if(G.bag.length<bagMax())G.bag.push({k:it,n:0,nw:1});renderBag()}else if(k==='chef'){for(const t of G.towers.slice().sort(()=>Math.random()-.5).slice(0,2)){t.lvl++;t.born=G.time}}else if(k==='grandpa')G.coins+=80+G.wave*12;
+const GUESTS={grandma:['👵','Grandma','+5 crumbs (she brought cookies)'],dog:['🐕','The Dog','All towers +15% damage for 3 waves (good boy!)'],kid:['🧒','A Kid','Pays you allowance coins'],chef:['🧑‍🍳','The Chef','2 random towers get a free level'],grandpa:['👴','Grandpa','A pile of coins']};
+function guestReward(g){const k=g.k;if(k==='grandma'){G.crumbs+=5;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs)}else if(k==='dog')G.dogW=3;else if(k==='kid'){G.coins+=40+G.wave*5}else if(k==='chef'){for(const t of G.towers.slice().sort(()=>Math.random()-.5).slice(0,2)){t.lvl++;t.born=G.time}}else if(k==='grandpa')G.coins+=80+G.wave*12;
  G.banner={text:GUESTS[k][0]+' '+GUESTS[k][1].toUpperCase()+' IS HAPPY!',sub:'Reward: '+GUESTS[k][2],t:2.2,max:2.2};confetti();announce('guest')}
 function stepGuest(dt){const g=G.guest;if(!g||!G.waveOn)return;g.d=Math.max(0,g.d-.45*dt);const q=posAt(g.d,0);g.x=q.x;g.y=q.y;
  for(const b of G.bugs){if(b.dead||b.spawnT>0)continue;if(Math.hypot(b.x-g.x,b.y-g.y)<.55){g.hp-=dt*(BUG[b.k].boss?40:8);g.hit=.2}}g.hit=Math.max(0,(g.hit||0)-dt);
@@ -1206,7 +1206,7 @@ JP.honey=['🍯','Honey Trap','Every bug goes crazy and fights every other bug f
 function makeBounty(){const atk=G.towers.filter(t=>TW[main(t)].dmg);const kinds=[...new Set(G.queue.map(q=>q.k))].filter(k=>!BUG[k].boss&&!BUG[k].raccoon);const out=[];
  if(atk.length&&kinds.length){const bk=pick(kinds),tk=main(pick(atk)),n=Math.max(3,Math.min(30,Math.floor(G.queue.filter(q=>q.k===bk).length*.4)));out.push({id:'kill',bk,tk,n,c:0,txt:`Squash ${n} ${BUG[bk].n}${n>1?'s':''} with a ${TW[tk].n}`})}
  out.push(pick([{id:'noleak',txt:'Let no bug reach the basket',n:1,c:0},{id:'tap',txt:'Bonk 8 bugs with your finger',n:8,c:0},{id:'geared',txt:'Squash 3 geared bugs',n:3,c:0},{id:'combo',txt:'Hit a x30 combo',n:30,c:0}]));return out}
-function bountyDone(B){if(B.done)return;B.done=1;const c=30+G.wave*6;G.coins+=c;const it=pick(Object.keys(NEWI));if(G.bag.length<bagMax())G.bag.push({k:it,n:0,nw:1});renderBag();G.banner={text:'📋 BOUNTY COMPLETE!',sub:B.txt+': +'+c+' coins and '+ATT[it].e+' '+ATT[it].n,t:2,max:2};announce('bounty')}
+function bountyDone(B){if(B.done)return;B.done=1;const c=60+G.wave*10;G.coins+=c;G.banner={text:'📋 BOUNTY COMPLETE!',sub:B.txt+': +'+c+' coins',t:2,max:2};announce('bounty')}
 function bountyKill(b,t){for(const B of G.bounty||[]){if(B.done)continue;if(B.id==='kill'&&t&&b.k===B.bk&&t.mods.some(m=>m.k===B.tk)){if(++B.c>=B.n)bountyDone(B)}if(B.id==='geared'&&b.bg){if(++B.c>=B.n)bountyDone(B)}}}
 // seasons
 const SEASONS=[['🌸','Spring','More ladybugs and caterpillars, rain, +25% gear drops',{add:['lady','cater'],wx:'rain'}],['☀️','Summer','Wasps and heatwaves, bugs 10% faster',{add:['wasp','ant'],wx:'heat',spd:1.1}],['🍂','Fall','Beetles and wind, +20% coins',{add:['beetle','beetle'],wx:'wind',coin:1.2}],['❄️','Winter','Bugs 15% slower but 25% tougher. Snow!',{add:['snail'],wx:'fog',spd:.85,hp:1.25}]];
@@ -1627,7 +1627,7 @@ function drawLoot(c){if(!G.loot)return;c.save();c.textAlign='center';c.textBasel
 function kill(b,t){sfx(BUG[b.k]&&BUG[b.k].boss?'boom':'splat');
  if(b.carry>0){G.crumbs+=b.carry;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs);G.fx.push({x:b.x,y:b.y,t:.5,max:.5,ring:.9,col:'#7ad040'});if(G.words.length<30)G.words.push({x:b.x,y:b.y-.6,t:1,max:1,txt:'SAVED +'+b.carry+'🍪',col:'#5ac040',sz:22,rot:rnd(-.2,.2)});b.carry=0}
  CX.b[b.k]=(CX.b[b.k]||0)+1;if(b.wear)vengeDrop(b);if(G.hero){G.hero.xp+=G._heroHit===b?3:1;heroLvl()}bountyKill(b,t);if(BUG[b.k].boss)announce('boss');if(BUG[b.k].boss&&!G.bossBeat.includes(b.k))G.bossBeat.push(b.k);if((b.evo||0)>=3)G.evoKill3=1;
- if(BUG[b.k].raccoon){G.shooed++;for(let i=0;i<3;i++)spawnLoot(b.x,b.y,i?'bag':'gift');G.banner={text:'🦝 SHOOED!',sub:'The raccoon dropped its loot sack. Grab it!',t:1.6,max:1.6}}
+ if(BUG[b.k].raccoon){G.shooed++;for(let i=0;i<3;i++)spawnLoot(b.x,b.y,i?'bag':'gem');G.banner={text:'🦝 SHOOED!',sub:'The raccoon dropped its loot sack. Grab it!',t:1.6,max:1.6}}
  if(t){const lc=sFx(t,'loot'),dr=sFx(t,'drain');if(lc&&Math.random()<lc)spawnLoot(b.x,b.y);if(dr&&Math.random()<dr){G.crumbs++;G.maxCrumbs=Math.max(G.maxCrumbs||0,G.crumbs);if(G.words.length<30)G.words.push({x:b.x,y:b.y-.5,t:.7,max:.7,txt:'+1 🍪',col:'#e0a060',sz:18,rot:0})}}
  if(b.bg&&b.bg.eggs&&!b.small){G._noBG=1;for(let i=0;i<2;i++){spawn(b.k,Math.max(0,b.d-.2-i*.25),false,b.p);const n=G.bugs[G.bugs.length-1];n.hp=n.maxHp=b.maxHp*.35;n.small=1;n.r*=.8}G._noBG=0;if(G.words.length<30)G.words.push({x:b.x,y:b.y-.4,t:.7,max:.7,txt:'SPLIT!',col:'#ffe066',sz:20,rot:0})}
  if(BUG[b.k].gsplit&&!b.small){for(let i=0;i<2;i++){spawn(b.k,Math.max(0,b.d-.15-i*.2),false,b.p);const n=G.bugs[G.bugs.length-1];n.hp=n.maxHp=b.maxHp*.4;n.small=1;n.r*=.75;if(b.ret)n.ret=1}}
@@ -1636,8 +1636,8 @@ function kill(b,t){sfx(BUG[b.k]&&BUG[b.k].boss?'boom':'splat');
  if(t&&!t.ghost)petKill(t);
  if(t&&t.flags.cook&&main(t)==='micro'&&!BUG[b.k].boss&&!b.rare&&Math.random()<.25&&(G.allies=G.allies||[]).length<20)G.allies.push({p:b.p,d:b.d,k:b.k,t:7,dmg:tDmg(t,t.mods[0])*.3,cd:0,x:b.x,y:b.y});
  if(BUG[b.k].boss&&G.bossBounty){G.bossBounty=0;G.petGot=0;for(let i=0;i<2;i++)giveGear(pick(CRAZYK));toast('💀 Boss lair cleared! 2 crazy items added.','#c0282e')}
- if(BUG[b.k].boss&&(!G.petGot||Math.random()<.3)){G.petGot=1;const pk=pick(Object.keys(PETS));giveGear(pk);setTimeout(()=>toast('🥚 A pet hatched from the boss loot: '+PETS[pk][0]+' '+PETS[pk][1][0]+'! Put it on a tower and it evolves as it squashes bugs.','#ff6a9a'),600)}
- if(G.inf){G.infK=(G.infK||0)+1;if(G.infK%15===0)giveGear(pick(Object.keys(NEWI)))}
+ if(BUG[b.k].boss&&(!G.petGot||Math.random()<.3)){G.petGot=1;G.petOffer=1}
+ if(G.inf){G.infK=(G.infK||0)+1;if(G.infK%15===0)G.coins+=20+G.wave*2}
  if(has('chainr')&&Math.random()<.15&&(G.booms=G.booms||[]).length<30)G.booms.push({x:b.x,y:b.y,t:.15,d:b.maxHp*.35+3*hpMul(G.wave)});
  if(b.bg&&Math.random()<.12*Object.keys(b.bg).length)spawnLoot(b.x,b.y);
  if(t&&t.flags.boomKill&&(G._boomD||0)<3){G._boomD=(G._boomD||0)+1;splash(b.x,b.y,1.1,b.maxHp*.3*t.flags.boomKill,'heat',null,{noAtt:1});burstAt(b.x,b.y,10,['#ff9a2a','#ffd23a']);G._boomD--}
