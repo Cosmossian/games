@@ -221,10 +221,10 @@ button:not(.pk):not(.gi):hover:not(:disabled){transform:translateY(-2px)}
 .help li{margin:6px 0}
 
 /* ===== side panel layout ===== */
-.game{max-width:2200px;margin:0 auto;padding:0 10px;display:grid;grid-template-columns:300px minmax(0,1fr) 280px;gap:10px;align-items:start}
+.game{max-width:2200px;margin:0 auto;padding:0 10px;display:grid;grid-template-columns:clamp(320px,25vw,520px) minmax(0,1fr) clamp(320px,25vw,520px);gap:10px;align-items:start}
 header{padding:8px 16px 4px !important;max-width:1900px !important}header h1{font-size:34px !important}header p{font-size:14px;margin:0}
 .center .frame{max-width:calc((100vh - 120px)*var(--ar,1.6667));margin:0 auto}
-body.big header{display:none}@media (min-width:1101px){body.big .game{grid-template-columns:280px minmax(0,1fr) 260px;gap:8px;padding:6px 6px 0}}@media (max-width:1100px){body.big .game{padding:4px 4px 0}body.big .center .frame{max-width:none !important}}body.big .center .frame{max-width:calc((100vh - 70px)*var(--ar,1.6667))}body.big .ctl{margin-top:6px}
+body.big header{display:none}@media (min-width:1101px){body.big .game{grid-template-columns:clamp(320px,24vw,500px) minmax(0,1fr) clamp(320px,24vw,500px);gap:8px;padding:6px 6px 0}}@media (max-width:1100px){body.big .game{padding:4px 4px 0}body.big .center .frame{max-width:none !important}}body.big .center .frame{max-width:calc((100vh - 70px)*var(--ar,1.6667))}body.big .ctl{margin-top:6px}
 .center{min-width:0}
 .game .stage{max-width:none;padding:0}
 .side{background:#fff radial-gradient(#f4ead8 1px,transparent 1.5px) 0 0/14px 14px;border:4px solid #2b2118;border-radius:18px;box-shadow:0 6px 0 #2b2118;padding:0 10px 10px;max-height:calc(100vh - 20px);overflow:auto;position:sticky;top:10px;scrollbar-width:thin}
@@ -298,6 +298,10 @@ body.phone button{min-height:44px}body.phone .ctl button,body.phone .ctl-row but
 .gi.blessed{background:linear-gradient(110deg,#fffdf0,#fff3b0,#fff,#fff3b0)!important;background-size:200% 100%!important;border-color:#e8b400!important;box-shadow:0 0 12px #ffe68099;animation:blessbg 2.5s linear infinite}
 .relic.blessed{border-color:#e8b400!important;box-shadow:0 0 12px #ffe680!important;background:#fffbe0!important}
 .heroh{background:linear-gradient(90deg,#ffe0e0,#fff3c0)!important}.tb.herob{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--hc) 22%,#fff))!important;border-color:var(--hc)!important}.tb.herob.on{outline:3px dashed var(--hc);animation:wiggle .4s infinite}.hport{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 35% 30%,#fff,var(--hc));border:3px solid #2b2118;box-shadow:inset 0 0 0 2px #ffd23a}
+#rightp .shop{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}#rightp .shop>.boxh,#rightp .shop>.nexu,#rightp .shop>.note,#rightp .shop>p{grid-column:1/-1}#rightp .tb{width:auto!important}
+#leftp .bag{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+body.phone #rightp .shop{display:flex!important}body.phone #leftp .bag{display:flex!important}
+@media (max-width:1100px){#rightp .shop{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 @keyframes pitpop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 </style><script src="/nav.js" defer></script>
 </head><body>
